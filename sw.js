@@ -1,55 +1,53 @@
-const CACHE_NAME = 'ayah-looper-v2';
+// Ayah Looper service worker
+// Pages and code: network first, so updates reach people right away.
+// Fonts, icons and images: cache first, for speed. Everything works offline once visited.
+const VERSION = 'ayah-looper-v7-2026-12';
+const CORE = ['/', '/index.html', '/library.html', '/faq.html', '/app.js', '/i18n.js', '/saved.js', '/styles.css',
+              '/favicon.png', '/crest-128.png', '/crest-256.png', '/icon-192.png', '/icon-512.png', '/manifest.json'];
 
-// The files we want to save to the phone for instant loading
-const ASSETS = [
-  '/',
-  '/index.html',
-  '/library.html',
-  '/faq.html',
-  '/app.js',
-  '/favicon.png',
-  '/manifest.json'
-];
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
+});
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS);
-    })
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      );
-    })
-  );
-});
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
 
-// When the app requests a file, check cache first, then network.
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  // Never cache recitation audio or API/auth traffic (large, and handled by the browser)
+  if (/quranicaudio\.com|alquran\.cloud|googleapis\.com\/(identitytoolkit|firestore)|firebase/i.test(url.href)) return;
+  if (req.headers.get('range')) return;
 
-  event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then((response) => {
-      if (response) {
-        return response;
-      }
+  const sameOrigin = url.origin === self.location.origin;
+  const isCode = sameOrigin && /(\.html|\.js|\.css|\.json|\/)$/.test(url.pathname);
 
-      return fetch(event.request)
-        .then((networkResponse) => {
-          const responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseClone);
-          });
-          return networkResponse;
-        })
-        .catch(() => caches.match('/index.html'));
-    })
-  );
+  if (req.mode === 'navigate' || isCode) {
+    // Network first
+    e.respondWith(
+      fetch(req).then((res) => {
+        if (res.ok) { const copy = res.clone(); const key = sameOrigin ? url.origin + url.pathname : req; caches.open(VERSION).then((c) => c.put(key, copy)); }
+        return res;
+      }).catch(() => caches.match(req, { ignoreSearch: true })
+        .then((hit) => hit || caches.match('/index.html')))
+    );
+    return;
+  }
+
+  // Cache first for static assets (same-origin images, Google Fonts, icon font)
+  if (sameOrigin || /fonts\.(googleapis|gstatic)\.com|unpkg\.com/.test(url.host)) {
+    e.respondWith(
+      caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+        if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
+        return res;
+      }))
+    );
+  }
 });

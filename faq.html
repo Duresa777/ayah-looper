@@ -1,289 +1,271 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="coffee">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FAQ - Ayah Looper</title>
-    <link rel="icon" type="image/png" href="favicon.png">
-    <!-- PWA Setup -->
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#a3825a">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Ayah Looper">
-    <link rel="apple-touch-icon" href="favicon.png">
-    
-    <!-- Meta tags for SEO & Authorship -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Help &amp; FAQ — Ayah Looper</title>
+    <meta name="description" content="Answers about Ayah Looper: how cuts are saved, the mini player, loop delay, uploading your own MP3s, and who made it.">
     <meta name="author" content="Duresa Haji">
-    <meta name="creator" content="Duresa Haji">
-    <meta name="publisher" content="Ayah Looper">
-    <meta name="description" content="Frequently Asked Questions about Ayah Looper, a free Quran memorization tool created by Duresa Haji.">
-    
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    
+    <meta name="theme-color" content="#1d1612">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('ayah_theme') || 'coffee');</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=24">
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
     <style>
-        /* Shared Relaxing Coffee Theme */
-        :root {
-            --bg-color: #faf8f5;
-            --surface: #ffffff;
-            --text-main: #4a3727;
-            --text-muted: #8a6845;
-            --border-color: #e5d5c5;
-            --primary: #a3825a;
-            --primary-hover: #8a6845;
-            --secondary: #bfa07d;
-        }
-
-        body.dark-mode {
-            --bg-color: #271c14;
-            --surface: #36281d;
-            --text-main: #f2eae1;
-            --text-muted: #d3ba9f;
-            --border-color: #5c432d;
-        }
-
-        body { 
-            font-family: 'Poppins', sans-serif; 
-            background: var(--bg-color);
-            color: var(--text-main);
-            min-height: 100vh;
-            margin: 0;
-            padding: 2rem;
-            box-sizing: border-box;
-            transition: background 0.4s ease, color 0.4s ease;
-        }
-
-        /* Top Navigation */
-        .nav-bar {
-            max-width: 800px;
-            margin: 0 auto 2rem auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .back-btn {
-            background: var(--surface);
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
-            padding: 10px 20px;
-            border-radius: 12px;
-            font-weight: 600;
-            font-size: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 10px rgba(74, 55, 39, 0.05);
-        }
-
-        .back-btn:hover {
-            border-color: var(--primary);
-            color: var(--primary);
-            transform: translateX(-4px);
-            box-shadow: 0 6px 15px rgba(74, 55, 39, 0.1);
-        }
-
-        .action-btn {
-            background: var(--surface);
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
-            border-radius: 50px;
-            height: 44px;
-            width: 44px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 1.2rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .action-btn:hover { background: var(--border-color); }
-
-        /* Header */
-        .page-header {
-            max-width: 800px;
-            margin: 0 auto 2.5rem auto;
-            text-align: center;
-        }
-
-        .page-header h1 {
-            font-size: 2.5rem;
-            margin: 0 0 0.5rem 0;
-            letter-spacing: -0.5px;
-            color: var(--text-main);
-        }
-
-        .page-header p {
-            color: var(--text-muted);
-            margin: 0;
-            font-weight: 500;
-            font-size: 1.1rem;
-        }
-
-        /* FAQ Accordion Styles */
-        .faq-container {
-            max-width: 800px;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        details {
-            background: var(--surface);
-            border: 2px solid var(--border-color);
-            border-radius: 16px;
-            overflow: hidden;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 10px rgba(74, 55, 39, 0.03);
-        }
-
-        details[open] {
-            border-color: var(--primary);
-            box-shadow: 0 8px 20px rgba(74, 55, 39, 0.08);
-        }
-
-        summary {
-            padding: 1.2rem 1.5rem;
-            font-size: 1.1rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            list-style: none;
-            color: var(--text-main);
-        }
-
-        summary::-webkit-details-marker {
-            display: none; /* Hides default arrow */
-        }
-
-        .summary-icon {
-            color: var(--primary);
-            font-size: 1.2rem;
-            transition: transform 0.3s ease;
-        }
-
-        details[open] .summary-icon {
-            transform: rotate(180deg);
-        }
-
-        .faq-content {
-            padding: 0 1.5rem 1.5rem 1.5rem;
-            color: var(--text-muted);
-            line-height: 1.6;
-            font-size: 0.95rem;
-            border-top: 1px dashed var(--border-color);
-            margin-top: 0.5rem;
-            padding-top: 1rem;
-        }
-
-        .faq-content a {
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 600;
-        }
-        .faq-content a:hover {
-            text-decoration: underline;
-        }
-
-        @media (max-width: 600px) {
-            body { padding: 1rem; }
-            .page-header h1 { font-size: 2rem; }
-            summary { padding: 1rem; font-size: 1rem; }
-        }
+.faq-container { max-width: 760px; margin: 0 auto; }
+.faq-list { border-top: 1px solid var(--line); }
+.faq-item { border-bottom: 1px solid var(--line); }
+.faq-item summary {
+  list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 22px 4px; cursor: pointer; font: 400 1.25rem/1.3 var(--font-display);
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary i { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); color: var(--primary); transition: transform .25s var(--ease); }
+.faq-item[open] summary i { transform: rotate(45deg); }
+.faq-item summary:hover { color: var(--primary); }
+.faq-item p { padding: 0 4px 24px; color: var(--text-muted); max-width: 64ch; line-height: 1.7; }
+.faq-item p strong { color: var(--text-main); font-weight: 600; }
+.faq-item p a { color: var(--primary); }
+.faq-cta { margin-top: 36px; padding: 24px; border: 1px solid var(--line-strong); border-radius: var(--r-lg); display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+.faq-cta h2 { font-size: 1.3rem; }
+.faq-cta p { color: var(--text-muted); font-size: .9rem; }
     </style>
 </head>
 <body>
+    <div class="app-wrapper">
+        <aside class="app-sidebar">
+            <div class="rail-group">
+                <a href="index.html" class="brand-link" aria-label="Ayah Looper home"><img src="crest-128.png" alt="" class="brand-mark" width="34" height="52"><span class="brand-word">Ayah Looper</span></a>
+                <a href="index.html" class="sidebar-btn" data-label="Player" aria-label="Player" data-i18n-aria="navPlayer"><i class="ph ph-waveform"></i></a>
+                <a href="library.html" class="sidebar-btn" data-label="Library" aria-label="Library" data-i18n-aria="navLibrary"><i class="ph ph-books"></i></a>
+                <button type="button" class="sidebar-btn" data-open-saved data-label="Saved" aria-label="Saved" data-i18n-aria="navSaved"><i class="ph ph-bookmarks-simple"></i><span class="rail-badge" data-saved-count hidden></span></button>
+                <a href="faq.html" class="sidebar-btn active" aria-current="page" data-label="Help" aria-label="Help and FAQ" data-i18n-aria="navHelp"><i class="ph-fill ph-question"></i></a>
+            </div>
+        </aside>
 
-    <!-- Navigation -->
-    <div class="nav-bar">
-        <a href="index.html" class="back-btn">
-            <i class="ph ph-arrow-left"></i> Back
-        </a>
-        <button id="themeToggle" class="action-btn" aria-label="Toggle Dark Mode">
-            <i class="ph ph-moon"></i>
-        </button>
+        <main class="main-content">
+            <div class="faq-container">
+                <header class="page-head" style="margin-inline:0">
+                    <h1 data-i18n="faqTitle">FAQ &amp; Help</h1>
+                    <p data-i18n="faqSub">Everything you need to know about Ayah Looper.</p>
+                </header>
+
+                <div class="faq-list">
+            <details class="faq-item" open>
+                <summary><span data-i18n-html="q1">What is Ayah Looper?</span><i class="ph ph-plus" aria-hidden="true"></i></summary>
+                <p data-i18n-html="a1">Ayah Looper is a free web application designed to help with Hifz (Quran memorization). It allows you to select specific reciters, slice audio tracks into individual Ayahs, and loop them continuously with custom pauses in between.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span data-i18n-html="q2">How do I save my audio cuts?</span><i class="ph ph-plus" aria-hidden="true"></i></summary>
+                <p data-i18n-html="a2">Your cuts are automatically saved to your browser's local memory. The next time you upload the same file or load the same Surah from the library, your cuts will still be there! For a permanent backup, you can click the <strong>Export Cuts</strong> button to download a `.json` file, which you can load later using the Import button.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span data-i18n-html="q3">Can I use the app while studying or working?</span><i class="ph ph-plus" aria-hidden="true"></i></summary>
+                <p data-i18n-html="a3">Yes! If you are on a desktop browser that supports it, open <strong>Settings</strong> and choose <strong>Mini player</strong>. A small player pops out and stays on top of your other windows while you study.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span data-i18n-html="q4">What does the "Loop Delay" do?</span><i class="ph ph-plus" aria-hidden="true"></i></summary>
+                <p data-i18n-html="a4">When memorizing, it's helpful to listen to an Ayah, and then recite it yourself before the audio plays again. By setting the Loop Delay to 3 or 4 seconds, the app will pause silently between each loop, giving you time to repeat the verse out loud.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span data-i18n-html="q5">Can I upload my own MP3s?</span><i class="ph ph-plus" aria-hidden="true"></i></summary>
+                <p data-i18n-html="a5">Absolutely. While we provide a free library of famous reciters, you can upload any audio (`.mp3`) or video (`.mp4`) file from your device into the app, and the slicer/looper tools will work perfectly.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span data-i18n-html="q6">Who created Ayah Looper?</span><i class="ph ph-plus" aria-hidden="true"></i></summary>
+                <p data-i18n-html="a6">This project was created and designed by <strong>Duresa Haji</strong>. If you found it helpful, you can support the development by following the official Instagram account at <a href="https://instagram.com/ayahloopcom" target="_blank">@ayahloopcom</a>.</p>
+            </details>
+                </div>
+
+                <div class="faq-cta">
+                    <div>
+                        <h2 data-i18n="readyTitle">Ready to start?</h2>
+                        <p data-i18n="readySub">Pick a surah and make your first cut.</p>
+                    </div>
+                    <a href="library.html" class="action-btn primary"><i class="ph ph-books"></i> <span data-i18n="browseLibrary">Browse the library</span></a>
+                </div>
+            </div>
+        </main>
     </div>
 
-    <!-- Header -->
-    <div class="page-header">
-        <h1>FAQ & Help</h1>
-        <p>Everything you need to know about Ayah Looper.</p>
-    </div>
-
-    <!-- FAQ Section -->
-    <div class="faq-container">
-        
-        <details>
-            <summary>What is Ayah Looper? <i class="ph ph-caret-down summary-icon"></i></summary>
-            <div class="faq-content">
-                Ayah Looper is a free web application designed to help with Hifz (Quran memorization). It allows you to select specific reciters, slice audio tracks into individual Ayahs, and loop them continuously with custom pauses in between.
-            </div>
-        </details>
-
-        <details>
-            <summary>How do I save my audio cuts? <i class="ph ph-caret-down summary-icon"></i></summary>
-            <div class="faq-content">
-                Your cuts are automatically saved to your browser's local memory. The next time you upload the same file or load the same Surah from the library, your cuts will still be there! For a permanent backup, you can click the <strong>Export Cuts</strong> button to download a `.json` file, which you can load later using the Import button.
-            </div>
-        </details>
-
-        <details>
-            <summary>Can I use the app while studying or working? <i class="ph ph-caret-down summary-icon"></i></summary>
-            <div class="faq-content">
-                Yes! If you are on a desktop browser that supports it, click the <strong>Mini-Player</strong> icon (the square icon in the top right of the main app). This will pop out a small, frameless player that stays perfectly on top of all your other windows while you study.
-            </div>
-        </details>
-
-        <details>
-            <summary>What does the "Loop Delay" do? <i class="ph ph-caret-down summary-icon"></i></summary>
-            <div class="faq-content">
-                When memorizing, it's helpful to listen to an Ayah, and then recite it yourself before the audio plays again. By setting the Loop Delay to 3 or 4 seconds, the app will pause silently between each loop, giving you time to repeat the verse out loud.
-            </div>
-        </details>
-
-        <details>
-            <summary>Can I upload my own MP3s? <i class="ph ph-caret-down summary-icon"></i></summary>
-            <div class="faq-content">
-                Absolutely. While we provide a free library of famous reciters, you can upload any audio (`.mp3`) or video (`.mp4`) file from your device into the app, and the slicer/looper tools will work perfectly.
-            </div>
-        </details>
-
-        <details>
-            <summary>Who created Ayah Looper? <i class="ph ph-caret-down summary-icon"></i></summary>
-            <div class="faq-content">
-                This project was created and designed by <strong>Duresa Haji</strong>. If you found it helpful, you can support the development by following the official Instagram account at <a href="https://instagram.com/ayahloopcom" target="_blank">@ayahloopcom</a>.
-            </div>
-        </details>
-
-    </div>
-
-    <!-- Theme Toggle Script -->
+    <script src="i18n.js?v=24"></script>
+    <script src="saved.js?v=24"></script>
     <script>
-        const themeToggle = document.getElementById('themeToggle');
-        const icon = themeToggle.querySelector('i');
-        
-        if (localStorage.getItem('theme') === 'dark') {
-            document.body.classList.add('dark-mode');
-            icon.classList.replace('ph-moon', 'ph-sun');
-        }
-
-        themeToggle.addEventListener('click', () => {
-            document.body.classList.toggle('dark-mode');
-            if (document.body.classList.contains('dark-mode')) {
-                localStorage.setItem('theme', 'dark');
-                icon.classList.replace('ph-moon', 'ph-sun');
-            } else {
-                localStorage.setItem('theme', 'light');
-                icon.classList.replace('ph-sun', 'ph-moon');
+        const dictionary = {
+            en: {
+                faqTitle: "FAQ & Help",
+                faqSub: "Everything you need to know about Ayah Looper.",
+                q1: "What is Ayah Looper?",
+                a1: "Ayah Looper is a free web application designed to help with Hifz (Quran memorization). It allows you to select specific reciters, slice audio tracks into individual Ayahs, and loop them continuously with custom pauses in between.",
+                q2: "How do I save my audio cuts?",
+                a2: "Your cuts are automatically saved to your browser's local memory. The next time you upload the same file or load the same Surah from the library, your cuts will still be there! For a permanent backup, you can click the <strong>Export Cuts</strong> button to download a `.json` file, which you can load later using the Import button.",
+                q3: "Can I use the app while studying or working?",
+                a3: "Yes! If you are on a desktop browser that supports it, open <strong>Settings</strong> and choose <strong>Mini player</strong>. A small player pops out and stays on top of your other windows while you study.",
+                q4: "What does the \"Loop Delay\" do?",
+                a4: "When memorizing, it's helpful to listen to an Ayah, and then recite it yourself before the audio plays again. By setting the Loop Delay to 3 or 4 seconds, the app will pause silently between each loop, giving you time to repeat the verse out loud.",
+                q5: "Can I upload my own MP3s?",
+                a5: "Absolutely. While we provide a free library of famous reciters, you can upload any audio (`.mp3`) or video (`.mp4`) file from your device into the app, and the slicer/looper tools will work perfectly.",
+                q6: "Who created Ayah Looper?",
+                a6: "This project was created and designed by <strong>Duresa Haji</strong>. If you found it helpful, you can support the development by following the official Instagram account at <a href=\"https://instagram.com/ayahloopcom\" target=\"_blank\">@ayahloopcom</a>."
+            },
+            ar: {
+                faqTitle: "الأسئلة الشائعة والمساعدة",
+                faqSub: "كل ما تحتاج معرفته عن Ayah Looper.",
+                q1: "ما هو Ayah Looper؟",
+                a1: "تطبيق Ayah Looper هو تطبيق ويب مجاني مصمم للمساعدة في الحفظ (حفظ القرآن). يتيح لك اختيار قراء محددين، وتقطيع المسارات الصوتية إلى آيات فردية، وتكرارها باستمرار مع فترات توقف مخصصة بينها.",
+                q2: "كيف يمكنني حفظ المقاطع الصوتية؟",
+                a2: "يتم حفظ مقاطعك تلقائيًا في الذاكرة المحلية لمتصفحك. في المرة القادمة التي تقوم فيها بتحميل نفس الملف أو السورة من المكتبة، ستجد مقاطعك كما هي! للحصول على نسخة احتياطية دائمة، يمكنك النقر على زر <strong>'تصدير المقاطع'</strong> لتنزيل ملف بصيغة `.json`، والذي يمكنك تحميله لاحقًا باستخدام زر 'استيراد'.",
+                q3: "هل يمكنني استخدام التطبيق أثناء الدراسة أو العمل؟",
+                a3: "نعم! إذا كنت تستخدم متصفح سطح مكتب يدعم ذلك، انقر على أيقونة <strong>المشغل المصغر</strong> (المربع في أعلى يمين التطبيق الأساسي). سيؤدي ذلك إلى ظهور مشغل صغير بدون إطار يظل فوق جميع النوافذ الأخرى أثناء دراستك.",
+                q4: "ما هي وظيفة \"تأخير التكرار\"؟",
+                a4: "عند الحفظ، من المفيد الاستماع إلى الآية، ثم تلاوتها بنفسك قبل تشغيل الصوت مرة أخرى. من خلال ضبط 'تأخير التكرار' على 3 أو 4 ثوانٍ، سيتوقف التطبيق بصمت بين كل تكرار، مما يمنحك وقتًا لتكرار الآية بصوت عالٍ.",
+                q5: "هل يمكنني تحميل ملفات MP3 الخاصة بي؟",
+                a5: "بالتأكيد. بينما نوفر مكتبة مجانية لأشهر القراء، يمكنك تحميل أي ملف صوتي (`.mp3`) أو فيديو (`.mp4`) من جهازك إلى التطبيق، وستعمل أدوات التقطيع/التكرار بشكل مثالي.",
+                q6: "من قام بإنشاء Ayah Looper؟",
+                a6: "تم إنشاء وتصميم هذا المشروع بواسطة <strong>Duresa Haji</strong>. إذا وجدته مفيدًا، يمكنك دعم التطوير من خلال متابعة الحساب الرسمي على إنستغرام <a href=\"https://instagram.com/ayahloopcom\" target=\"_blank\">@ayahloopcom</a>."
+            },
+            ur: {
+                faqTitle: "عمومی سوالات اور مدد",
+                faqSub: "آیت لوپر کے بارے میں سب کچھ جو آپ کو جاننے کی ضرورت ہے۔",
+                q1: "آیت لوپر کیا ہے؟",
+                a1: "آیت لوپر ایک مفت ویب ایپلیکیشن ہے جو حفظ (قرآن یاد کرنے) میں مدد کے لیے بنائی گئی ہے۔ یہ آپ کو مخصوص قاری منتخب کرنے، آڈیو ٹریکس کو انفرادی آیات میں کاٹنے، اور ان کے درمیان حسب ضرورت وقفوں کے ساتھ مسلسل لوپ کرنے کی سہولت دیتی ہے۔",
+                q2: "میں اپنے آڈیو کٹس کیسے محفوظ کروں؟",
+                a2: "آپ کے کٹس خود بخود آپ کے براؤزر کی مقامی میموری میں محفوظ ہوجاتے ہیں۔ اگلی بار جب آپ وہی فائل اپ لوڈ کریں گے یا لائبریری سے وہی سورہ لوڈ کریں گے، تو آپ کے کٹس وہیں ہوں گے! مستقل بیک اپ کے لیے، آپ <strong>Export Cuts</strong> بٹن پر کلک کر کے `.json` فائل ڈاؤن لوڈ کر سکتے ہیں، جسے آپ بعد میں Import بٹن استعمال کر کے لوڈ کر سکتے ہیں۔",
+                q3: "کیا میں پڑھائی یا کام کے دوران ایپ استعمال کر سکتا ہوں؟",
+                a3: "جی ہاں! اگر آپ ڈیسک ٹاپ براؤزر پر ہیں جو اسے سپورٹ کرتا ہے، تو <strong>Mini-Player</strong> آئیکن پر کلک کریں۔ یہ ایک چھوٹا، فریم لیس پلیئر نکال دے گا جو آپ کے پڑھنے کے دوران آپ کی تمام دوسری ونڈوز کے بالکل اوپر رہے گا۔",
+                q4: "\"Loop Delay\" کیا کرتا ہے؟",
+                a4: "حفظ کرتے وقت، کسی آیت کو سننا اور پھر آڈیو دوبارہ چلنے سے پہلے اسے خود پڑھنا مددگار ہوتا ہے۔ لوپ ڈیلے کو 3 یا 4 سیکنڈ پر سیٹ کر کے، ایپ ہر لوپ کے درمیان خاموشی سے رکے گی، جس سے آپ کو آیت کو بلند آواز میں دہرانے کا وقت ملے گا۔",
+                q5: "کیا میں اپنے MP3s اپ لوڈ کر سکتا ہوں؟",
+                a5: "بالکل۔ اگرچہ ہم مشہور قاریوں کی مفت لائبریری فراہم کرتے ہیں، آپ اپنے آلے سے کوئی بھی آڈیو (`.mp3`) یا ویڈیو (`.mp4`) فائل ایپ میں اپ لوڈ کر سکتے ہیں، اور سلائسر/لوپر ٹولز بالکل ٹھیک کام کریں گے۔",
+                q6: "آیت لوپر کس نے بنایا؟",
+                a6: "یہ پروجیکٹ <strong>Duresa Haji</strong> نے بنایا اور ڈیزائن کیا ہے۔ اگر آپ کو یہ مفید لگا، تو آپ آفیشل انسٹاگرام اکاؤنٹ <a href=\"https://instagram.com/ayahloopcom\" target=\"_blank\">@ayahloopcom</a> کو فالو کر کے اس کی ترقی میں تعاون کر سکتے ہیں۔"
+            },
+            id: {
+                faqTitle: "Bantuan & FAQ",
+                faqSub: "Semua yang perlu Anda ketahui tentang Ayah Looper.",
+                q1: "Apa itu Ayah Looper?",
+                a1: "Ayah Looper adalah aplikasi web gratis yang dirancang untuk membantu Hifz (hafalan Quran). Aplikasi ini memungkinkan Anda memilih qari tertentu, memotong trek audio menjadi ayat-ayat individual, dan mengulangnya terus menerus dengan jeda khusus di antaranya.",
+                q2: "Bagaimana cara menyimpan potongan audio saya?",
+                a2: "Potongan Anda secara otomatis disimpan ke memori lokal browser Anda. Lain kali Anda mengunggah file yang sama atau memuat Surah yang sama dari perpustakaan, potongan Anda akan tetap ada! Untuk cadangan permanen, Anda dapat mengeklik tombol <strong>Export Cuts</strong> untuk mengunduh file `.json`, yang dapat Anda muat nanti menggunakan tombol Import.",
+                q3: "Bolehkah saya menggunakan aplikasi saat belajar atau bekerja?",
+                a3: "Ya! Jika Anda menggunakan browser desktop yang mendukungnya, klik ikon <strong>Mini-Player</strong>. Ini akan memunculkan pemutar kecil tanpa bingkai yang tetap berada di atas semua jendela Anda yang lain saat Anda belajar.",
+                q4: "Apa fungsi \"Loop Delay\"?",
+                a4: "Saat menghafal, akan sangat membantu jika mendengarkan sebuah Ayat, dan kemudian membacanya sendiri sebelum audio diputar lagi. Dengan mengatur Loop Delay ke 3 atau 4 detik, aplikasi akan berhenti diam-diam di antara setiap loop, memberi Anda waktu untuk mengulang ayat dengan suara keras.",
+                q5: "Bisakah saya mengunggah MP3 saya sendiri?",
+                a5: "Tentu saja. Meskipun kami menyediakan perpustakaan gratis qari terkenal, Anda dapat mengunggah file audio (`.mp3`) atau video (`.mp4`) dari perangkat Anda ke dalam aplikasi, dan alat pemotong/pengulang akan bekerja dengan sempurna.",
+                q6: "Siapa yang membuat Ayah Looper?",
+                a6: "Proyek ini dibuat dan dirancang oleh <strong>Duresa Haji</strong>. Jika Anda merasa ini bermanfaat, Anda dapat mendukung pengembangan dengan mengikuti akun Instagram resmi di <a href=\"https://instagram.com/ayahloopcom\" target=\"_blank\">@ayahloopcom</a>."
+            },
+            tr: {
+                faqTitle: "Yardım ve SSS",
+                faqSub: "Ayah Looper hakkında bilmeniz gereken her şey.",
+                q1: "Ayah Looper nedir?",
+                a1: "Ayah Looper, Hıfz (Kur'an ezberleme) konusunda yardımcı olmak için tasarlanmış ücretsiz bir web uygulamasıdır. Belirli hafızları seçmenize, ses parçalarını tek tek ayetlere ayırmanıza ve aralarında özel duraklamalarla sürekli olarak döngüye almanıza olanak tanır.",
+                q2: "Ses kesitlerimi nasıl kaydederim?",
+                a2: "Kesitleriniz otomatik olarak tarayıcınızın yerel belleğine kaydedilir. Aynı dosyayı yüklediğinizde veya kütüphaneden aynı Sureyi yüklediğinizde, kesitleriniz hala orada olacaktır! Kalıcı bir yedekleme için, daha sonra İçe Aktar düğmesini kullanarak yükleyebileceğiniz bir `.json` dosyasını indirmek üzere <strong>Dışa Aktar</strong> düğmesine tıklayabilirsiniz.",
+                q3: "Çalışırken veya okurken uygulamayı kullanabilir miyim?",
+                a3: "Evet! Destekleyen bir masaüstü tarayıcısındaysanız, <strong>Mini Oynatıcı</strong> simgesine tıklayın. Bu, siz çalışırken diğer tüm pencerelerinizin tam üstünde kalan küçük, çerçevesiz bir oynatıcı açacaktır.",
+                q4: "\"Döngü Gecikmesi\" ne işe yarar?",
+                a4: "Ezberlerken, bir Ayeti dinlemek ve ses tekrar çalmadan önce kendiniz okumak faydalıdır. Döngü Gecikmesini 3 veya 4 saniyeye ayarlayarak, uygulama her döngü arasında sessizce duraklayacak ve ayeti yüksek sesle tekrarlamanız için size zaman tanıyacaktır.",
+                q5: "Kendi MP3'lerimi yükleyebilir miyim?",
+                a5: "Kesinlikle. Ünlü hafızlardan oluşan ücretsiz bir kütüphane sunmamıza rağmen, cihazınızdan uygulamaya herhangi bir ses (`.mp3`) veya video (`.mp4`) dosyası yükleyebilirsiniz ve kesici/döngüleyici araçlar mükemmel şekilde çalışacaktır.",
+                q6: "Ayah Looper'ı kim yarattı?",
+                a6: "Bu proje <strong>Duresa Haji</strong> tarafından yaratılmış ve tasarlanmıştır. Faydalı bulduysanız, resmi Instagram hesabını <a href=\"https://instagram.com/ayahloopcom\" target=\"_blank\">@ayahloopcom</a> adresinden takip ederek geliştirmeye destek olabilirsiniz."
+            },
+            fr: {
+                faqTitle: "Aide et FAQ",
+                faqSub: "Tout ce que vous devez savoir sur Ayah Looper.",
+                q1: "Qu'est-ce qu'Ayah Looper ?",
+                a1: "Ayah Looper est une application web gratuite conçue pour aider au Hifz (mémorisation du Coran). Elle vous permet de sélectionner des récitateurs spécifiques, de découper des pistes audio en versets individuels et de les lire en boucle en continu avec des pauses personnalisées entre eux.",
+                q2: "Comment sauvegarder mes découpages audio ?",
+                a2: "Vos découpages sont automatiquement enregistrés dans la mémoire locale de votre navigateur. La prochaine fois que vous téléchargez le même fichier ou chargez la même sourate depuis la bibliothèque, vos découpages seront toujours là ! Pour une sauvegarde permanente, vous pouvez cliquer sur le bouton <strong>Exporter</strong> pour télécharger un fichier `.json`, que vous pourrez charger plus tard en utilisant le bouton Importer.",
+                q3: "Puis-je utiliser l'application pendant que j'étudie ou que je travaille ?",
+                a3: "Oui ! Si vous êtes sur un navigateur de bureau qui le prend en charge, cliquez sur l'icône <strong>Mini-lecteur</strong>. Cela fera apparaître un petit lecteur sans bordure qui reste parfaitement au-dessus de toutes vos autres fenêtres pendant que vous étudiez.",
+                q4: "À quoi sert le \"Délai de boucle\" ?",
+                a4: "Lors de la mémorisation, il est utile d'écouter un verset, puis de le réciter soi-même avant que l'audio ne reprenne. En réglant le délai de boucle sur 3 ou 4 secondes, l'application fera une pause silencieuse entre chaque boucle, vous donnant le temps de répéter le verset à voix haute.",
+                q5: "Puis-je télécharger mes propres fichiers MP3 ?",
+                a5: "Absolument. Bien que nous fournissions une bibliothèque gratuite de récitateurs célèbres, vous pouvez télécharger n'importe quel fichier audio (`.mp3`) ou vidéo (`.mp4`) depuis votre appareil dans l'application, et les outils de découpage/boucle fonctionneront parfaitement.",
+                q6: "Qui a créé Ayah Looper ?",
+                a6: "Ce projet a été créé et conçu par <strong>Duresa Haji</strong>. Si vous l'avez trouvé utile, vous pouvez soutenir le développement en suivant le compte Instagram officiel à <a href=\"https://instagram.com/ayahloopcom\" target=\"_blank\">@ayahloopcom</a>."
+            },
+            es: {
+                faqTitle: "Ayuda y FAQ",
+                faqSub: "Todo lo que necesitas saber sobre Ayah Looper.",
+                q1: "¿Qué es Ayah Looper?",
+                a1: "Ayah Looper es una aplicación web gratuita diseñada para ayudar con el Hifz (memorización del Corán). Te permite seleccionar recitadores específicos, cortar pistas de audio en aleyas individuales y reproducirlas en bucle continuamente con pausas personalizadas entre ellas.",
+                q2: "¿Cómo guardo mis cortes de audio?",
+                a2: "Tus cortes se guardan automáticamente en la memoria local de tu navegador. La próxima vez que subas el mismo archivo o cargues la misma Sura desde la biblioteca, ¡tus cortes seguirán ahí! Para una copia de seguridad permanente, puedes hacer clic en el botón <strong>Exportar</strong> para descargar un archivo `.json`, que podrás cargar más tarde usando el botón Importar.",
+                q3: "¿Puedo usar la aplicación mientras estudio o trabajo?",
+                a3: "¡Sí! Si estás en un navegador de escritorio que lo admita, haz clic en el icono del <strong>Mini-Reproductor</strong>. Esto abrirá un pequeño reproductor sin bordes que se mantiene perfectamente encima de todas tus otras ventanas mientras estudias.",
+                q4: "¿Qué hace el \"Retraso de Bucle\"?",
+                a4: "Al memorizar, es útil escuchar una aleya y luego recitarla tú mismo antes de que el audio vuelva a reproducirse. Al establecer el Retraso de Bucle en 3 o 4 segundos, la aplicación hará una pausa en silencio entre cada bucle, dándote tiempo para repetir el verso en voz alta.",
+                q5: "¿Puedo subir mis propios MP3?",
+                a5: "Absolutamente. Aunque proporcionamos una biblioteca gratuita de recitadores famosos, puedes subir cualquier archivo de audio (`.mp3`) o video (`.mp4`) desde tu dispositivo a la aplicación, y las herramientas de corte/bucle funcionarán perfectamente.",
+                q6: "¿Quién creó Ayah Looper?",
+                a6: "Este proyecto fue creado y diseñado por <strong>Duresa Haji</strong>. Si te resultó útil, puedes apoyar el desarrollo siguiendo la cuenta oficial de Instagram en <a href=\"https://instagram.com/ayahloopcom\" target=\"_blank\">@ayahloopcom</a>."
+            },
+            ru: {
+                faqTitle: "Помощь и FAQ",
+                faqSub: "Всё, что вам нужно знать об Ayah Looper.",
+                q1: "Что такое Ayah Looper?",
+                a1: "Ayah Looper — это бесплатное веб-приложение, созданное для помощи в Хифзе (заучивании Корана). Оно позволяет вам выбирать определенных чтецов, нарезать аудиодорожки на отдельные аяты и непрерывно зацикливать их с настраиваемыми паузами между ними.",
+                q2: "Как сохранить мои аудиофрагменты?",
+                a2: "Ваши фрагменты автоматически сохраняются в локальной памяти вашего браузера. В следующий раз, когда вы загрузите тот же файл или откроете ту же Суру из библиотеки, ваши фрагменты всё еще будут там! Для постоянного резервного копирования вы можете нажать кнопку <strong>Экспорт</strong>, чтобы скачать файл `.json`, который вы сможете загрузить позже с помощью кнопки Импорт.",
+                q3: "Могу ли я использовать приложение во время учебы или работы?",
+                a3: "Да! Если вы используете браузер на ПК, поддерживающий эту функцию, нажмите на значок <strong>Мини-плеера</strong>. Появится небольшой плеер без рамок, который будет оставаться поверх всех других ваших окон, пока вы учитесь.",
+                q4: "Для чего нужна \"Задержка цикла\"?",
+                a4: "При заучивании полезно прослушать аят, а затем прочитать его самостоятельно, прежде чем аудио снова воспроизведется. Установив задержку цикла на 3 или 4 секунды, приложение будет делать тихую паузу между каждым циклом, давая вам время повторить аят вслух.",
+                q5: "Могу ли я загружать свои собственные MP3?",
+                a5: "Абсолютно. Хотя мы предоставляем бесплатную библиотеку известных чтецов, вы можете загрузить любой аудио (`.mp3`) или видео (`.mp4`) файл со своего устройства в приложение, и инструменты нарезки/зацикливания будут работать идеально.",
+                q6: "Кто создал Ayah Looper?",
+                a6: "Этот проект был создан и разработан <strong>Duresa Haji</strong>. Если вы сочли его полезным, вы можете поддержать разработку, подписавшись на официальный аккаунт в Instagram <a href=\"https://instagram.com/ayahloopcom\" target=\"_blank\">@ayahloopcom</a>."
+            },
+            bn: {
+                faqTitle: "সাহায্য এবং FAQ",
+                faqSub: "Ayah Looper সম্পর্কে আপনার যা জানা দরকার।",
+                q1: "Ayah Looper কি?",
+                a1: "Ayah Looper হল একটি বিনামূল্যের ওয়েব অ্যাপ্লিকেশন যা হিফজ (কুরআন মুখস্থ) করতে সাহায্য করার জন্য ডিজাইন করা হয়েছে। এটি আপনাকে নির্দিষ্ট আবৃত্তিকারদের নির্বাচন করতে, অডিও ট্র্যাকগুলিকে পৃথক আয়াতে কাটার এবং তাদের মধ্যে কাস্টম বিরতি সহ অবিচ্ছিন্নভাবে লুপ করার অনুমতি দেয়।",
+                q2: "আমি কিভাবে আমার অডিও কাট সংরক্ষণ করব?",
+                a2: "আপনার কাটগুলি স্বয়ংক্রিয়ভাবে আপনার ব্রাউজারের স্থানীয় মেমরিতে সংরক্ষিত হয়। পরের বার যখন আপনি একই ফাইল আপলোড করবেন বা লাইব্রেরি থেকে একই সূরা লোড করবেন, তখন আপনার কাটগুলি সেখানেই থাকবে! স্থায়ী ব্যাকআপের জন্য, আপনি <strong>Export Cuts</strong> বোতামে ক্লিক করে একটি `.json` ফাইল ডাউনলোড করতে পারেন, যা আপনি পরে Import বোতাম ব্যবহার করে লোড করতে পারেন।",
+                q3: "পড়াশোনা বা কাজ করার সময় আমি কি অ্যাপটি ব্যবহার করতে পারি?",
+                a3: "হ্যাঁ! আপনি যদি এটি সমর্থন করে এমন একটি ডেস্কটপ ব্রাউজারে থাকেন তবে <strong>Mini-Player</strong> আইকনে ক্লিক করুন। এটি একটি ছোট, ফ্রেমলেস প্লেয়ার পপ আউট করবে যা আপনার অধ্যয়নের সময় আপনার অন্য সমস্ত উইন্ডোর উপরে পুরোপুরি থাকে।",
+                q4: "\"Loop Delay\" কি কাজ করে?",
+                a4: "মুখস্থ করার সময়, একটি আয়াত শোনা এবং তারপর অডিওটি আবার বাজানোর আগে নিজে তিলাওয়াত করা সহায়ক। লুপ বিলম্ব 3 বা 4 সেকেন্ডে সেট করে, অ্যাপটি প্রতিটি লুপের মধ্যে নীরবে বিরতি দেবে, যা আপনাকে আয়াতটি উচ্চস্বরে পুনরাবৃত্তি করার সময় দেবে।",
+                q5: "আমি কি আমার নিজের MP3 আপলোড করতে পারি?",
+                a5: "অবশ্যই। যদিও আমরা বিখ্যাত আবৃত্তিকারদের একটি বিনামূল্যের লাইব্রেরি প্রদান করি, আপনি আপনার ডিভাইস থেকে যেকোনো অডিও (`.mp3`) বা ভিডিও (`.mp4`) ফাইল অ্যাপে আপলোড করতে পারেন, এবং স্লাইসার/লুপার টুলগুলো নিখুঁতভাবে কাজ করবে।",
+                q6: "Ayah Looper কে তৈরি করেছেন?",
+                a6: "এই প্রজেক্টটি তৈরি এবং ডিজাইন করেছেন <strong>Duresa Haji</strong>। যদি আপনি এটি সহায়ক বলে মনে করেন, আপনি <a href=\"https://instagram.com/ayahloopcom\" target=\"_blank\">@ayahloopcom</a>-এ অফিসিয়াল ইনস্টাগ্রাম অ্যাকাউন্ট অনুসরণ করে এর উন্নয়নে সহায়তা করতে পারেন।"
+            },
+            hi: {
+                faqTitle: "सहायता और सामान्य प्रश्न",
+                faqSub: "Ayah Looper के बारे में वह सब कुछ जो आपको जानना आवश्यक है।",
+                q1: "Ayah Looper क्या है?",
+                a1: "Ayah Looper एक मुफ़्त वेब एप्लिकेशन है जिसे हिफ़्ज़ (कुरान याद करने) में मदद करने के लिए डिज़ाइन किया गया है। यह आपको विशिष्ट पाठकों को चुनने, ऑडियो ट्रैक को व्यक्तिगत आयतों में काटने, और उनके बीच कस्टम विराम के साथ उन्हें लगातार लूप करने की अनुमति देता है।",
+                q2: "मैं अपने ऑडियो कट्स को कैसे सेव करूँ?",
+                a2: "आपके कट स्वचालित रूप से आपके ब्राउज़र की स्थानीय मेमोरी में सहेजे जाते हैं। अगली बार जब आप वही फ़ाइल अपलोड करेंगे या लाइब्रेरी से वही सूरह लोड करेंगे, तो आपके कट वहीं होंगे! स्थायी बैकअप के लिए, आप <strong>Export Cuts</strong> बटन पर क्लिक करके `.json` फ़ाइल डाउनलोड कर सकते हैं, जिसे आप बाद में Import बटन का उपयोग करके लोड कर सकते हैं।",
+                q3: "क्या मैं पढ़ाई या काम करते समय ऐप का उपयोग कर सकता हूँ?",
+                a3: "हाँ! यदि आप किसी ऐसे डेस्कटॉप ब्राउज़र पर हैं जो इसका समर्थन करता है, तो <strong>Mini-Player</strong> आइकन पर क्लिक करें। यह एक छोटा, बॉर्डरलेस प्लेयर पॉप आउट करेगा जो आपके अध्ययन करते समय आपकी अन्य सभी विंडो के बिल्कुल ऊपर रहता है।",
+                q4: "\"Loop Delay\" क्या करता है?",
+                a4: "याद करते समय, एक आयत सुनना, और फिर ऑडियो के फिर से बजने से पहले उसे स्वयं पढ़ना मददगार होता है। लूप देरी को 3 या 4 सेकंड पर सेट करके, ऐप प्रत्येक लूप के बीच चुपचाप रुकेगा, जिससे आपको कविता को जोर से दोहराने का समय मिलेगा।",
+                q5: "क्या मैं अपने स्वयं के MP3 अपलोड कर सकता हूँ?",
+                a5: "बिल्कुल। हालांकि हम प्रसिद्ध पाठकों की एक मुफ़्त लाइब्रेरी प्रदान करते हैं, आप अपने डिवाइस से कोई भी ऑडियो (`.mp3`) या वीडियो (`.mp4`) फ़ाइल ऐप में अपलोड कर सकते हैं, और स्लाइसर/लूपर टूल पूरी तरह से काम करेंगे।",
+                q6: "Ayah Looper किसने बनाया?",
+                a6: "यह प्रोजेक्ट <strong>Duresa Haji</strong> द्वारा बनाया और डिज़ाइन किया गया है। यदि आपको यह उपयोगी लगा, तो आप <a href=\"https://instagram.com/ayahloopcom\" target=\"_blank\">@ayahloopcom</a> पर आधिकारिक Instagram खाते का अनुसरण करके इसके विकास का समर्थन कर सकते हैं।"
             }
-        });
+        };
+        window.AL_I18N.extend(dictionary);
+        window.AL_I18N.apply();
+    </script>
+    <script>
+        // Keep one answer open at a time
+        document.querySelectorAll('.faq-item').forEach(d => d.addEventListener('toggle', () => {
+            if (d.open) document.querySelectorAll('.faq-item').forEach(o => { if (o !== d) o.open = false; });
+        }));
     </script>
 </body>
 </html>

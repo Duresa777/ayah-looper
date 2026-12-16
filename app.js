@@ -1,3 +1,192 @@
+// ==========================================
+// 1. FIREBASE SETUP & AUTHENTICATION
+// ==========================================
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyB09KBdCHM0MQwK2Vz7T_28e--JWQGMVSc",
+    authDomain: "ayah-looper-8563b.firebaseapp.com",
+    projectId: "ayah-looper-8563b",
+    storageBucket: "ayah-looper-8563b.firebasestorage.app",
+    messagingSenderId: "178011354050",
+    appId: "1:178011354050:web:bb39bb0860be52e0d0dc5b"
+};
+
+// Boot up the Cloud Tools
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+window.db = getFirestore(app); // Attached to window so our save/load functions can reach it later
+const provider = new GoogleAuthProvider();
+
+// Track who is logged in
+window.currentUser = null;
+
+const authBtn = document.getElementById('authBtn'); // Top bar sign IN
+const signOutSettingsBtn = document.getElementById('signOutSettingsBtn'); // Settings sign OUT
+const emptyPlayerState = document.getElementById('emptyPlayerState');
+
+// Wire up the TOP BAR button (Only signs IN)
+if (authBtn) {
+    authBtn.addEventListener('click', () => {
+        signInWithPopup(auth, provider).catch(err => {
+            setStatus('errSignIn', { msg: err.message });
+            console.error("Full Firebase Error:", err);
+        });
+    });
+}
+
+// Wire up the SETTINGS button (Only signs OUT)
+if (signOutSettingsBtn) {
+    signOutSettingsBtn.addEventListener('click', () => {
+        signOut(auth).then(() => {
+            document.getElementById('settingsModal').classList.remove('show');
+        }).catch(() => setStatus('errSignOut'));
+    });
+}
+
+// Dynamic UI Updates based on Auth State
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        window.currentUser = user;
+
+        // HIDE top button, SHOW settings button
+        if (authBtn) authBtn.style.display = 'none';
+        if (signOutSettingsBtn) {
+            signOutSettingsBtn.style.display = 'flex';
+            // Cute touch: Show their name/email inside the button!
+            refreshSignOutLabel();
+        }
+
+        console.log("Logged in as:", user.email);
+
+        if (typeof loadCutsFromPhone === 'function') {
+            loadCutsFromPhone();
+        }
+        syncSavedSurahs();
+    } else {
+        window.currentUser = null;
+
+        // SHOW top button, HIDE settings button
+        if (authBtn) authBtn.style.display = 'flex';
+        if (signOutSettingsBtn) signOutSettingsBtn.style.display = 'none';
+
+        console.log("User logged out.");
+    }
+});
+
+// ==========================================
+// 2. EXISTING AYAH LOOPER LOGIC
+// ==========================================
+
+// ==========================================
+// SETTINGS MODAL LOGIC
+// ==========================================
+const settingsModal = document.getElementById('settingsModal');
+const settingsBtn = document.getElementById('settingsBtn');
+const closeSettingsModalBtn = document.getElementById('closeSettingsModalBtn');
+
+if (settingsBtn && settingsModal) {
+    settingsBtn.addEventListener('click', () => settingsModal.classList.add('show'));
+    closeSettingsModalBtn.addEventListener('click', () => settingsModal.classList.remove('show'));
+    settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) settingsModal.classList.remove('show');
+    });
+}
+
+// ==========================================
+// CUTE AUTH PROMPT LOGIC
+// ==========================================
+const authPromptModal = document.getElementById('authPromptModal');
+const closeAuthPromptBtn = document.getElementById('closeAuthPromptBtn');
+const promptSkipBtn = document.getElementById('promptSkipBtn');
+const promptSignInBtn = document.getElementById('promptSignInBtn');
+
+function dismissAuthPrompt() {
+    authPromptModal.classList.remove('show');
+}
+
+if (authPromptModal) {
+    closeAuthPromptBtn.addEventListener('click', dismissAuthPrompt);
+    promptSkipBtn.addEventListener('click', dismissAuthPrompt);
+
+    // Clicking outside the modal closes it
+    authPromptModal.addEventListener('click', (e) => {
+        if (e.target === authPromptModal) dismissAuthPrompt();
+    });
+
+    // Wire up the Google button inside the prompt
+    promptSignInBtn.addEventListener('click', () => {
+        dismissAuthPrompt();
+        if (!window.currentUser) {
+            signInWithPopup(auth, provider).catch(err => setStatus('errSignIn', { msg: err.message }));
+        }
+    });
+}
+
+// The function to trigger the popup, exposed for the inline library script too
+window.checkAndShowAuthPrompt = function checkAndShowAuthPrompt() {
+    // Only show if NOT logged in, and we haven't asked them before
+    if (!window.currentUser && !localStorage.getItem('ayah_auth_prompted')) {
+        setTimeout(() => {
+            authPromptModal.classList.add('show');
+            localStorage.setItem('ayah_auth_prompted', 'true');
+        }, 1500); // Wait 1.5 seconds after video loads so it feels natural
+    }
+};
+
+// ==========================================
+// TRANSLATION ENGINE & LANGUAGE MODAL
+// ==========================================
+const langModal = document.getElementById('langModal');
+const langBtn = document.getElementById('langBtn');
+const closeLangModalBtn = document.getElementById('closeLangModalBtn');
+
+// Open/Close Modal
+if (langBtn && langModal) {
+    langBtn.addEventListener('click', () => langModal.classList.add('show'));
+    closeLangModalBtn.addEventListener('click', () => langModal.classList.remove('show'));
+    langModal.addEventListener('click', (e) => {
+        if (e.target === langModal) langModal.classList.remove('show');
+    });
+}
+
+const t = (k, v) => window.AL_I18N.t(k, v);
+
+// Status line remembers its message key, so it re-translates when the language changes
+let lastStatus = null;
+function setStatus(key, vars) {
+    lastStatus = [key, vars];
+    const el = document.getElementById('statusText');
+    if (!el) return;
+    if (vars && vars.range) {
+        // Time ranges get their own left-to-right box so they never flip inside Arabic/Urdu text
+        const parts = t(key, Object.assign({}, vars, { range: '\u0000' })).split('\u0000');
+        const box = document.createElement('span');
+        box.className = 'tc'; box.dir = 'ltr'; box.textContent = vars.range;
+        el.replaceChildren(parts[0], box, parts[1] || '');
+    } else {
+        el.textContent = t(key, vars);
+    }
+}
+
+
+// Language: one shared dictionary (i18n.js) for every page
+document.querySelectorAll('.lang-select').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        window.AL_I18N.apply(e.currentTarget.getAttribute('data-lang'));
+        if (langModal) langModal.classList.remove('show');
+    });
+});
+window.addEventListener('ayah:lang', () => {
+    if (lastStatus) setStatus(lastStatus[0], lastStatus[1]);
+    if (typeof renderSlices === 'function' && typeof sliceList !== 'undefined') renderSlices();
+    if (typeof setLoopButton === 'function' && typeof toggleLoopBtn !== 'undefined') setLoopButton(isLooping);
+    if (typeof refreshSpeedLabel === 'function') refreshSpeedLabel();
+    if (window.currentUser) refreshSignOutLabel();
+});
+
 const video = document.getElementById('quranVideo');
 const videoUpload = document.getElementById('videoUpload');
 const prevBtn = document.getElementById('prevBtn');
@@ -16,6 +205,27 @@ const importInput = document.getElementById('importInput');
 const speedBtn = document.getElementById('speedBtn');
 
 let slices = [];
+
+function refreshSpeedLabel() {
+    const el = document.getElementById('speedLabel');
+    if (el) el.textContent = t('speedLabel', { n: (typeof video !== 'undefined' ? video.playbackRate : 1) });
+}
+function refreshSignOutLabel() {
+    const btn = document.getElementById('signOutSettingsBtn');
+    if (btn && window.currentUser) btn.querySelector('span').textContent = t('signOutAs', { name: window.currentUser.email.split('@')[0] });
+}
+
+// Loop button + timeline highlight in one place
+function setLoopButton(on) {
+    toggleLoopBtn.innerHTML = on
+        ? `<i class="ph-fill ph-stop"></i> <span>${t('stopLooping')}</span>`
+        : `<i class="ph-bold ph-repeat"></i> <span>${t('startLooping')}</span>`;
+    toggleLoopBtn.classList.toggle('stop-state', on);
+    if (!on) {
+        window.dispatchEvent(new CustomEvent('ayah:active', { detail: null }));
+        document.querySelectorAll('#sliceList .cut-item').forEach(li => li.classList.remove('is-active'));
+    }
+}
 let currentSliceIndex = 0;
 let lastCutTime = 0.0;
 let isLooping = false; 
@@ -27,28 +237,95 @@ let currentFileKey = 'savedQuranCuts_default';
 // Auto-detect if we loaded a Surah from the library on page load
 const urlParams = new URLSearchParams(window.location.search);
 const passedTitle = urlParams.get('title');
+const passedReciter = urlParams.get('rk');
+// Cuts made before cuts were kept per reciter lived under the title alone
+let legacyFileKey = null;
 if (passedTitle) {
-    // Strip spaces to make a clean database key (e.g., "ayahLooper_Al-Mulk")
-    currentFileKey = `ayahLooper_${passedTitle.replace(/\s+/g, '_')}`;
+    const base = `ayahLooper_${passedTitle.replace(/\s+/g, '_')}`;
+    // Each reciter gets its own cuts: "ayahLooper_Al-Mulk__alafasy"
+    currentFileKey = passedReciter ? `${base}__${passedReciter}` : base;
+    if (passedReciter) legacyFileKey = base;
     setTimeout(() => loadCutsFromPhone(), 200); // Auto-load previously saved cuts!
 }
+const migratedFlag = () => legacyFileKey ? legacyFileKey.replace('ayahLooper_', 'ayahLooper_migrated_') : null;
 
-function saveCutsToPhone() {
+// Lets the page ask how many cuts this recitation has (used before switching reciter)
+window.AL_CUTS = { count: () => slices.length, key: () => currentFileKey };
+
+async function saveCutsToPhone() {
+    // Still save locally for offline use
     localStorage.setItem(currentFileKey, JSON.stringify(slices));
+
+    // Push to the Cloud!
+    if (window.currentUser && window.db) {
+        try {
+            const docRef = doc(window.db, "users", window.currentUser.uid, "cuts", currentFileKey);
+            await setDoc(docRef, {
+                savedSlices: slices,
+                savedLastTime: lastCutTime
+            });
+            console.log(`☁️ Synced ${currentFileKey} to Firebase!`);
+        } catch (err) {
+            console.error("Error saving to cloud:", err);
+        }
+    }
 }
 
-function loadCutsFromPhone() {
+async function loadCutsFromPhone() {
+    const apply = (list, lastTime, statusKey) => {
+        slices = list || [];
+        lastCutTime = lastTime != null ? lastTime : (slices.length ? slices[slices.length - 1].end : 0.0);
+        renderSlices();
+        setStatus(statusKey, { n: slices.length });
+    };
+
+    // 1. Cloud copy for this reciter (when signed in)
+    if (window.currentUser && window.db) {
+        try {
+            const snap = await getDoc(doc(window.db, "users", window.currentUser.uid, "cuts", currentFileKey));
+            if (snap.exists() && (snap.data().savedSlices || []).length) {
+                const data = snap.data();
+                apply(data.savedSlices, data.savedLastTime, 'statusLoadedCloud');
+                return;
+            }
+            // Older cuts saved before reciters were separated: they move to the first reciter opened
+            if (legacyFileKey && !localStorage.getItem(migratedFlag())) {
+                const legacyRef = doc(window.db, "users", window.currentUser.uid, "cuts", legacyFileKey);
+                const old = await getDoc(legacyRef);
+                const od = old.exists() ? old.data() : null;
+                if (od && (od.savedSlices || []).length && !od.migratedTo) {
+                    apply(od.savedSlices, od.savedLastTime, 'statusLoadedCloud');
+                    await saveCutsToPhone();
+                    await setDoc(legacyRef, { migratedTo: passedReciter, savedSlices: [] });
+                    localStorage.setItem(migratedFlag(), passedReciter);
+                    localStorage.removeItem(legacyFileKey);
+                    return;
+                }
+            }
+        } catch (err) {
+            console.error("Error loading from cloud:", err);
+        }
+    }
+
+    // 2. This device
     const savedData = localStorage.getItem(currentFileKey);
     if (savedData) {
-        slices = JSON.parse(savedData);
-        renderSlices();
-        if (slices.length > 0) {
-            lastCutTime = slices[slices.length - 1].end;
-        }
-        statusText.innerHTML = `✅ Loaded ${slices.length} saved cuts for this Surah!`;
-    } else {
-        statusText.innerHTML = "Play the audio, then click 'Cut' or press 'C' to slice Ayahs.";
+        apply(JSON.parse(savedData), null, 'statusLoadedLocal');
+        return;
     }
+    if (legacyFileKey && !localStorage.getItem(migratedFlag())) {
+        const legacy = localStorage.getItem(legacyFileKey);
+        const list = legacy ? JSON.parse(legacy) : [];
+        if (list.length) {
+            apply(list, null, 'statusLoadedLocal');
+            localStorage.setItem(currentFileKey, legacy);
+            localStorage.setItem(migratedFlag(), passedReciter);
+            localStorage.removeItem(legacyFileKey);
+            saveCutsToPhone();
+            return;
+        }
+    }
+    setStatus('instructionText');
 }
 
 // --- NEW: Tajweed Mode (Speed Control) ---
@@ -60,13 +337,13 @@ if (speedBtn) {
         currentSpeedIndex = (currentSpeedIndex + 1) % speeds.length;
         const newSpeed = speeds[currentSpeedIndex];
         video.playbackRate = newSpeed;
-        speedBtn.innerHTML = `<i class="ph-bold ph-gauge"></i> ${newSpeed}x Speed`;
+        refreshSpeedLabel();
     });
 }
 
 exportBtn.addEventListener('click', () => {
     if (slices.length === 0) {
-        alert("You don't have any cuts to export yet!");
+        setStatus('statusNoExport');
         return;
     }
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(slices, null, 2));
@@ -94,12 +371,12 @@ importInput.addEventListener('change', (event) => {
                 lastCutTime = slices.length > 0 ? slices[slices.length - 1].end : 0.0;
                 saveCutsToPhone();
                 renderSlices();
-                statusText.innerHTML = `Successfully imported ${slices.length} cuts!`;
+                setStatus('statusImported', { n: slices.length });
             } else {
-                alert("This file doesn't look like Ayah Looper cuts.");
+                setStatus('errBadFile');
             }
         } catch (error) {
-            alert("Error reading the file. Make sure it's a valid .json file.");
+            setStatus('errReadFile');
         }
         importInput.value = ""; 
     };
@@ -197,72 +474,95 @@ function finishMerge() {
 // ==========================================
 // THE NEW CLEAN RENDER FUNCTION
 // ==========================================
-function renderSlices() {
-    sliceList.innerHTML = ""; 
-    
-    slices.forEach((slice, index) => {
-        slice.id = index + 1; 
-        
-        const listItem = document.createElement('li');
-        listItem.style.display = 'flex';
-        listItem.style.justifyContent = 'space-between';
-        listItem.style.alignItems = 'center';
-        listItem.style.padding = '12px 16px';
-        
-        // Clean Text Display
-        const textSpan = document.createElement('span');
-        textSpan.innerHTML = `<strong style="color: var(--primary);">Ayah ${slice.id}</strong> <span style="opacity: 0.6; margin: 0 8px;">|</span> ${slice.start.toFixed(1)}s – ${slice.end.toFixed(1)}s`;
-        textSpan.style.fontSize = '0.95rem';
-        
-        const actionGroup = document.createElement('div');
-        actionGroup.style.display = 'flex';
-        actionGroup.style.gap = '8px';
+const STAR = '<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,3 63.6,17.1 83.2,16.8 82.9,36.4 97,50 82.9,63.6 83.2,83.2 63.6,82.9 50,97 36.4,82.9 16.8,83.2 17.1,63.6 3,50 17.1,36.4 16.8,16.8 36.4,17.1"/></svg>';
 
-        // Clean Edit Button
+function fmtTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = (sec % 60).toFixed(1).padStart(4, '0');
+    return `${m}:${s}`;
+}
+
+function renderSlices() {
+    sliceList.textContent = '';
+
+    slices.forEach((slice, index) => {
+        slice.id = index + 1;
+
+        const li = document.createElement('li');
+        li.className = 'cut-item';
+        li.dataset.index = index;
+
+        const play = document.createElement('button');
+        play.className = 'cut-play';
+        play.title = t('loopAyahN', { n: slice.id });
+        play.innerHTML = `<span class="medallion">${STAR}<span>${slice.id}</span></span>
+            <span class="cut-meta"><strong>${t('ayahN', { n: slice.id })}</strong><span class="tc" dir="ltr">${fmtTime(slice.start)} – ${fmtTime(slice.end)}</span></span>`;
+        play.addEventListener('click', () => startLoopAt(index));
+
+        const actions = document.createElement('div');
+        actions.className = 'cut-actions';
+
         const editBtn = document.createElement('button');
-        editBtn.innerHTML = '<i class="ph ph-pencil-simple" style="font-size: 1.1rem;"></i> Edit';
-        editBtn.style.background = 'var(--secondary)';
-        editBtn.style.padding = '8px 12px';
-        
+        editBtn.innerHTML = '<i class="ph ph-pencil-simple"></i>';
+        editBtn.title = editBtn.ariaLabel = t('editAyahN', { n: slice.id });
         editBtn.addEventListener('click', () => {
             currentEditIndex = index;
-            editModalTitle.innerText = `Edit Ayah ${slice.id}`;
+            editModalTitle.textContent = t('editAyahN', { n: slice.id });
             updateModalUI();
             editModal.classList.add('show');
         });
 
-        // Clean Delete Button
         const deleteBtn = document.createElement('button');
-        deleteBtn.innerHTML = '<i class="ph ph-trash" style="font-size: 1.1rem;"></i>';
-        deleteBtn.style.background = 'var(--danger)';
-        deleteBtn.style.padding = '8px 12px';
-        deleteBtn.title = "Delete";
-        
+        deleteBtn.className = 'del';
+        deleteBtn.innerHTML = '<i class="ph ph-trash"></i>';
+        deleteBtn.title = deleteBtn.ariaLabel = t('deleteAyahN', { n: slice.id });
         deleteBtn.addEventListener('click', () => {
             slices.splice(index, 1);
             lastCutTime = slices.length > 0 ? slices[slices.length - 1].end : 0.0;
             saveCutsToPhone();
-            
             if (isLooping) {
                 isLooping = false;
                 clearTimeout(loopTimeout);
                 loopTimeout = null;
                 video.pause();
-                toggleLoopBtn.innerHTML = '<i class="ph ph-arrows-clockwise"></i> Start Looping';
-                toggleLoopBtn.style.background = "var(--warning)";
+                setLoopButton(false);
                 prevBtn.disabled = true;
                 nextBtn.disabled = true;
             }
             renderSlices();
         });
 
-        actionGroup.appendChild(editBtn);
-        actionGroup.appendChild(deleteBtn);
-        
-        listItem.appendChild(textSpan);
-        listItem.appendChild(actionGroup);
-        sliceList.appendChild(listItem);
+        actions.append(editBtn, deleteBtn);
+        li.append(play, actions);
+        sliceList.appendChild(li);
     });
+
+    const countEl = document.getElementById('cutCount');
+    if (countEl) countEl.textContent = slices.length ? t('cutCount', { n: slices.length }) : '';
+    const emptyEl = document.getElementById('cutsEmpty');
+    if (emptyEl) emptyEl.style.display = slices.length ? 'none' : '';
+    if (isLooping) markActive();
+    window.dispatchEvent(new CustomEvent('ayah:slices', { detail: slices.map(s => ({ start: s.start, end: s.end })) }));
+}
+
+function markActive() {
+    document.querySelectorAll('#sliceList .cut-item').forEach(li => {
+        li.classList.toggle('is-active', Number(li.dataset.index) === currentSliceIndex);
+    });
+}
+
+// Tap an ayah in the list to loop it straight away
+function startLoopAt(index) {
+    if (!video.getAttribute('src')) return;
+    clearTimeout(loopTimeout);
+    loopTimeout = null;
+    isLooping = true;
+    setLoopButton(true);
+    currentSliceIndex = index;
+    const active = getActiveSlice();
+    if (active) video.currentTime = active.start;
+    video.play();
+    updateUI();
 }
 
 videoUpload.addEventListener('change', function() {
@@ -271,11 +571,11 @@ videoUpload.addEventListener('change', function() {
         // Update the unique key based on the local file name!
         currentFileKey = `ayahLooper_${file.name.replace(/\s+/g, '_')}`;
         video.src = URL.createObjectURL(file);
+        if (emptyPlayerState) emptyPlayerState.classList.add('hidden');
         isLooping = false;
         clearTimeout(loopTimeout);
         loopTimeout = null;
-        toggleLoopBtn.innerHTML = '<i class="ph ph-arrows-clockwise"></i> Start Looping';
-        toggleLoopBtn.style.background = "var(--warning)";
+        setLoopButton(false);
         
         // Wipe the array and load any past cuts for this specific file
         slices = [];
@@ -294,11 +594,16 @@ markCutBtn.addEventListener('click', () => {
     saveCutsToPhone(); 
     renderSlices(); 
 
-    const originalHTML = markCutBtn.innerHTML;
-    markCutBtn.innerHTML = '<i class="ph ph-check-circle"></i> Saved!';
+    // Trigger the tactile scissors animation
+    markCutBtn.classList.add('cut-success-animate');
+    
+    // Provide physical haptic feedback on mobile phones
     if (navigator.vibrate) navigator.vibrate(50);
 
-    setTimeout(() => { markCutBtn.innerHTML = originalHTML; }, 800); 
+    // Remove the animation class after 400ms so it is ready for the next cut
+    setTimeout(() => { 
+        markCutBtn.classList.remove('cut-success-animate'); 
+    }, 400); 
 });
 
 function getTotalSlicesCount() {
@@ -326,16 +631,15 @@ function getActiveSlice() {
 }
 
 toggleLoopBtn.addEventListener('click', () => {
-    if (!video.src) {
-        alert("Please upload a file or load a Surah first!");
+    if (!video.getAttribute('src')) {
+        setStatus('statusOpenFirst');
         return;
     }
     
     isLooping = !isLooping; 
     
     if (isLooping) {
-        toggleLoopBtn.innerHTML = '<i class="ph ph-stop-circle"></i> Stop Looping';
-        toggleLoopBtn.style.background = "var(--danger)";
+        setLoopButton(true);
         currentSliceIndex = 0; 
         
         const active = getActiveSlice();
@@ -343,9 +647,8 @@ toggleLoopBtn.addEventListener('click', () => {
         video.play();
         updateUI();
     } else {
-        toggleLoopBtn.innerHTML = '<i class="ph ph-arrows-clockwise"></i> Start Looping';
-        toggleLoopBtn.style.background = "var(--warning)";
-        statusText.textContent = "Looping stopped. You can make more cuts.";
+        setLoopButton(false);
+        setStatus('statusLoopStopped');
         prevBtn.disabled = true;
         nextBtn.disabled = true;
         
@@ -368,7 +671,7 @@ video.addEventListener('timeupdate', () => {
         const delayMs = (parseFloat(loopDelayInput.value) || 0) * 1000;
         
         if (delayMs > 0) {
-            statusText.textContent = `Pausing for ${loopDelayInput.value}s...`;
+            setStatus('statusPausing', { s: loopDelayInput.value });
         }
 
         loopTimeout = setTimeout(() => {
@@ -418,29 +721,56 @@ function updateUI() {
     
     const totalSlices = getTotalSlicesCount();
     
-    statusText.textContent = `Looping ${currentSlice.id === 'Remaining' ? 'Uncut Audio' : 'Ayah ' + currentSlice.id} ( ${currentSlice.start.toFixed(1)}s to ${currentSlice.end.toFixed(1)}s )`;
+        const range = `(${fmtTime(currentSlice.start)} – ${fmtTime(currentSlice.end)})`;
+    if (currentSlice.id === 'Remaining') setStatus('statusLoopingRest', { range });
+    else setStatus('statusLoopingAyah', { n: currentSlice.id, total: slices.length, range });
     
     prevBtn.disabled = currentSliceIndex === 0;
     nextBtn.disabled = currentSliceIndex >= totalSlices - 1;
+    markActive();
+    window.dispatchEvent(new CustomEvent('ayah:active', { detail: { start: currentSlice.start, end: currentSlice.end } }));
 }
 
 // --- Keyboard Shortcuts ---
 document.addEventListener('keydown', (event) => {
-    if (event.target.tagName === 'INPUT') return;
-    if (!video.src || video.src === window.location.href) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const tag = event.target.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (document.querySelector('.modal-overlay.show')) return;
+    if (!video.getAttribute('src')) return;
 
     if (event.code === 'Space') {
-        event.preventDefault(); 
-        if (video.paused) {
-            video.play();
-        } else {
-            video.pause();
-        }
-    }
-
-    if (event.key.toLowerCase() === 'c') {
+        if (tag === 'BUTTON' || tag === 'A') return; // let the focused control handle Space
+        event.preventDefault();
+        video.paused ? video.play() : video.pause();
+    } else if (event.key.toLowerCase() === 'c') {
         markCutBtn.click();
+    } else if (event.key.toLowerCase() === 'l') {
+        toggleLoopBtn.click();
+    } else if (event.key === 'ArrowRight' && isLooping) {
+        event.preventDefault(); nextBtn.click();
+    } else if (event.key === 'ArrowLeft' && isLooping) {
+        event.preventDefault(); prevBtn.click();
     }
+});
+
+// --- Support & Shortcuts modals, Escape to close any modal ---
+function wireModal(openId, modalId, closeId) {
+    const modal = document.getElementById(modalId);
+    const openBtn = document.getElementById(openId);
+    const closeBtn = document.getElementById(closeId);
+    if (!modal) return;
+    if (openBtn) openBtn.addEventListener('click', () => {
+        if (settingsModal) settingsModal.classList.remove('show');
+        modal.classList.add('show');
+    });
+    if (closeBtn) closeBtn.addEventListener('click', () => modal.classList.remove('show'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('show'); });
+}
+wireModal('supportBtn', 'supportModal', 'closeModalBtn');
+wireModal('shortcutsBtn', 'shortcutsModal', 'closeShortcutsBtn');
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.show').forEach(m => m.classList.remove('show'));
 });
 
 // --- Floating Desktop Mini-Player (Document PiP API) ---
@@ -476,27 +806,27 @@ pipBtn.addEventListener('click', async () => {
         });
 
         const script = document.createElement('script');
-        script.src = "https://unpkg.com/@phosphor-icons/web";
+        script.src = "https://unpkg.com/@phosphor-icons/web@2.1.1";
         pipWindow.document.head.appendChild(script);
 
         pipWindow.document.body.className = document.body.className;
         const titleText = document.getElementById('displayTitle') ? document.getElementById('displayTitle').innerText : 'Ayah Looper';
 
         pipWindow.document.body.innerHTML = `
-            <div style="height: 100vh; width: 100vw; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg-color); color: var(--text-main); font-family: 'Poppins', sans-serif; padding: 20px; margin: 0;">
+            <div style="height: 100vh; width: 100vw; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg-color); color: var(--text-main); font-family: var(--font-ui); padding: 20px; margin: 0;">
                 <div style="background: var(--surface); width: 100%; padding: 20px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid var(--border-color); display: flex; flex-direction: column; align-items: center; gap: 15px;">
                     <div style="text-align: center;">
-                        <h3 id="pipTitle" style="margin: 0 0 5px 0; font-size: 1.1rem; color: var(--text-main);">${titleText}</h3>
-                        <p id="pipStatus" style="margin: 0; font-size: 0.75rem; color: var(--text-muted); line-height: 1.3;">${statusText.textContent}</p>
+                        <h3 id="pipTitle" style="margin: 0 0 5px 0; font-size: 1.1rem; color: var(--text-main);"></h3>
+                        <p id="pipStatus" style="margin: 0; font-size: 0.75rem; color: var(--text-muted); line-height: 1.3;"></p>
                     </div>
                     <div style="display: flex; gap: 15px; align-items: center; margin-top: 5px;">
-                        <button id="pipPrev" style="background: var(--secondary); border: none; width: 45px; height: 45px; border-radius: 50%; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s;">
+                        <button id="pipPrev" style="background: var(--secondary); border: none; width: 45px; height: 45px; border-radius: 50%; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s;">
                             <i class="ph-fill ph-skip-back" style="font-size: 1.2rem;"></i>
                         </button>
-                        <button id="pipPlay" style="background: var(--primary); border: none; width: 60px; height: 60px; border-radius: 50%; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(163, 130, 90, 0.3); transition: transform 0.2s;">
+                        <button id="pipPlay" style="background: var(--primary); border: none; width: 60px; height: 60px; border-radius: 50%; color: var(--on-primary); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s;">
                             <i class="ph-fill ${video.paused ? 'ph-play' : 'ph-pause'}" style="font-size: 1.8rem;"></i>
                         </button>
-                        <button id="pipNext" style="background: var(--secondary); border: none; width: 45px; height: 45px; border-radius: 50%; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s;">
+                        <button id="pipNext" style="background: var(--secondary); border: none; width: 45px; height: 45px; border-radius: 50%; color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s;">
                             <i class="ph-fill ph-skip-forward" style="font-size: 1.2rem;"></i>
                         </button>
                     </div>
@@ -508,6 +838,8 @@ pipBtn.addEventListener('click', async () => {
         const pipPrev = pipWindow.document.getElementById('pipPrev');
         const pipNext = pipWindow.document.getElementById('pipNext');
         const pipStatus = pipWindow.document.getElementById('pipStatus');
+        pipWindow.document.getElementById('pipTitle').textContent = titleText;
+        pipStatus.textContent = statusText.textContent;
 
         pipPlay.addEventListener('click', () => {
             if (video.paused) video.play();
@@ -552,3 +884,90 @@ if ('serviceWorker' in navigator) {
             .catch(err => console.error('Service Worker registration failed:', err));
     });
 }
+
+// Trigger the cinematic animation when the page loads
+/* 
+window.addEventListener('load', () => {
+    const cinematic = document.getElementById('cinematicOverlay');
+    if (cinematic) {
+        cinematic.classList.add('active');
+
+        setTimeout(() => {
+            cinematic.classList.remove('active');
+        }, 6000);
+    } else {
+        console.error("Animation Error: Could not find the cinematicOverlay HTML!");
+    }
+});
+*/
+
+// ==========================================
+// THEME ENGINE
+// ==========================================
+const themeSwatches = document.querySelectorAll('.theme-swatch');
+
+function applyTheme(themeName) {
+    // Set the data-theme attribute on the HTML tag
+    document.documentElement.setAttribute('data-theme', themeName);
+    localStorage.setItem('ayah_theme', themeName);
+
+    // Update the active ring around the selected swatch
+    themeSwatches.forEach(swatch => {
+        if (swatch.getAttribute('data-set-theme') === themeName) {
+            swatch.classList.add('active');
+        } else {
+            swatch.classList.remove('active');
+        }
+    });
+}
+
+// Listen for clicks on the colored circles
+themeSwatches.forEach(swatch => {
+    swatch.addEventListener('click', (e) => {
+        const selectedTheme = e.currentTarget.getAttribute('data-set-theme');
+        applyTheme(selectedTheme);
+    });
+});
+
+// Load the saved theme on startup (defaults to coffee)
+const savedTheme = localStorage.getItem('ayah_theme') || 'coffee';
+applyTheme(savedTheme);
+
+renderSlices();
+
+window.AL_I18N.apply();
+refreshSpeedLabel();
+
+// ==========================================
+// SAVED SURAHS — cloud sync when signed in
+// ==========================================
+const SAVED_DOC = '_savedSurahs';
+let savedPushTimer = null, savedSyncing = false;
+
+async function syncSavedSurahs() {
+    if (!window.currentUser || !window.db || !window.AL_SAVED) return;
+    try {
+        savedSyncing = true;
+        const ref = doc(window.db, "users", window.currentUser.uid, "cuts", SAVED_DOC);
+        const snap = await getDoc(ref);
+        const local = window.AL_SAVED.raw();
+        const merged = snap.exists() ? window.AL_SAVED.merge(local, snap.data()) : local;
+        window.AL_SAVED.replace(merged);
+        await setDoc(ref, JSON.parse(JSON.stringify({ items: merged.items, removed: merged.removed || {}, updatedAt: Date.now() })));
+    } catch (err) {
+        console.error("Saved surahs sync failed:", err);
+    } finally {
+        savedSyncing = false;
+    }
+}
+
+window.addEventListener('ayah:saved', () => {
+    if (savedSyncing || !window.currentUser || !window.db) return;
+    clearTimeout(savedPushTimer);
+    savedPushTimer = setTimeout(async () => {
+        try {
+            const d = window.AL_SAVED.raw();
+            await setDoc(doc(window.db, "users", window.currentUser.uid, "cuts", SAVED_DOC), JSON.parse(JSON.stringify({ items: d.items, removed: d.removed || {}, updatedAt: Date.now() })));
+        } catch (err) { console.error("Saved surahs upload failed:", err); }
+    }, 800);
+});
