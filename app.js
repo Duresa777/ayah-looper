@@ -59,7 +59,6 @@ onAuthStateChanged(auth, (user) => {
             refreshSignOutLabel();
         }
 
-        console.log("Logged in as:", user.email);
 
         if (typeof loadCutsFromPhone === 'function') {
             loadCutsFromPhone();
@@ -72,7 +71,6 @@ onAuthStateChanged(auth, (user) => {
         if (authBtn) authBtn.style.display = 'flex';
         if (signOutSettingsBtn) signOutSettingsBtn.style.display = 'none';
 
-        console.log("User logged out.");
     }
 });
 
@@ -196,6 +194,16 @@ const markCutBtn = document.getElementById('markCutBtn');
 const toggleLoopBtn = document.getElementById('toggleLoopBtn');
 const sliceList = document.getElementById('sliceList');
 const loopDelayInput = document.getElementById('loopDelay');
+// Pause between repeats: 0 to 30 seconds
+function clampDelay() {
+    let v = parseFloat(loopDelayInput.value);
+    if (!isFinite(v) || v < 0) v = 0;
+    if (v > 30) v = 30;
+    if (String(v) !== loopDelayInput.value) loopDelayInput.value = v;
+    return v;
+}
+loopDelayInput.addEventListener('change', clampDelay);
+loopDelayInput.addEventListener('blur', clampDelay);
 
 const exportBtn = document.getElementById('exportBtn');
 const importBtn = document.getElementById('importBtn');
@@ -264,7 +272,6 @@ async function saveCutsToPhone() {
                 savedSlices: slices,
                 savedLastTime: lastCutTime
             });
-            console.log(`☁️ Synced ${currentFileKey} to Firebase!`);
         } catch (err) {
             console.error("Error saving to cloud:", err);
         }
@@ -657,19 +664,20 @@ toggleLoopBtn.addEventListener('click', () => {
     }
 });
 
-video.addEventListener('timeupdate', () => {
-    if (!video.src || !isLooping) return; 
+// Checks whether playback reached the end of the ayah being looped.
+// 'timeupdate' only fires about 4 times a second, which let up to ~0.25s of the
+// next ayah leak through, so while looping we also check on every animation frame.
+function checkLoopEnd() {
+    if (!video.getAttribute('src') || !isLooping || loopTimeout) return;
 
     const currentSlice = getActiveSlice();
     if (!currentSlice) return;
 
-    if (video.currentTime >= currentSlice.end) {
-        if (loopTimeout) return; 
-        
+    // Stop one frame early so the next ayah's first sound never plays
+    if (video.currentTime >= currentSlice.end - 0.015 * video.playbackRate) {
         video.pause();
-        
-        const delayMs = (parseFloat(loopDelayInput.value) || 0) * 1000;
-        
+
+        const delayMs = clampDelay() * 1000;
         if (delayMs > 0) {
             setStatus('statusPausing', { s: loopDelayInput.value });
         }
@@ -677,11 +685,22 @@ video.addEventListener('timeupdate', () => {
         loopTimeout = setTimeout(() => {
             video.currentTime = currentSlice.start;
             video.play();
-            loopTimeout = null; 
-            updateUI(); 
+            loopTimeout = null;
+            updateUI();
         }, delayMs);
     }
-});
+}
+video.addEventListener('timeupdate', checkLoopEnd);
+
+let loopFrame = null;
+function watchLoop() {
+    checkLoopEnd();
+    loopFrame = (isLooping && !video.paused) ? requestAnimationFrame(watchLoop) : null;
+}
+function startLoopWatch() { if (isLooping && !loopFrame) loopFrame = requestAnimationFrame(watchLoop); }
+video.addEventListener('play', startLoopWatch);
+// requestAnimationFrame pauses in background tabs; a short timer keeps loops accurate there
+setInterval(() => { if (document.hidden && isLooping && !video.paused) checkLoopEnd(); }, 50);
 
 nextBtn.addEventListener('click', () => {
     const totalSlices = getTotalSlicesCount();
@@ -728,6 +747,7 @@ function updateUI() {
     prevBtn.disabled = currentSliceIndex === 0;
     nextBtn.disabled = currentSliceIndex >= totalSlices - 1;
     markActive();
+    startLoopWatch();
     window.dispatchEvent(new CustomEvent('ayah:active', { detail: { start: currentSlice.start, end: currentSlice.end } }));
 }
 
@@ -880,26 +900,12 @@ pipBtn.addEventListener('click', async () => {
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('sw.js')
-            .then(reg => console.log('Service Worker registered successfully!'))
-            .catch(err => console.error('Service Worker registration failed:', err));
+            // Offline support is a bonus: if a browser refuses it (private windows, some test
+            // browsers), the site still works normally, so this is only a quiet warning.
+            .catch(err => console.warn('Offline mode unavailable in this browser:', err.message));
     });
 }
 
-// Trigger the cinematic animation when the page loads
-/* 
-window.addEventListener('load', () => {
-    const cinematic = document.getElementById('cinematicOverlay');
-    if (cinematic) {
-        cinematic.classList.add('active');
-
-        setTimeout(() => {
-            cinematic.classList.remove('active');
-        }, 6000);
-    } else {
-        console.error("Animation Error: Could not find the cinematicOverlay HTML!");
-    }
-});
-*/
 
 // ==========================================
 // THEME ENGINE

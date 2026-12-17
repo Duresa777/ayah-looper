@@ -188,7 +188,15 @@ button { cursor: pointer; }
   .modal-content { max-width: none; border-radius: var(--r-lg) var(--r-lg) 0 0; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); }
 }
 
-@media (max-width: 370px) { .brand-word { display: none; } }
+/* Narrow phones: tighter icons so the bar never overflows; name hides only on the smallest screens */
+@media (max-width: 420px) {
+  .app-sidebar { padding-inline: 10px; gap: 4px; }
+  .sidebar-btn { width: 36px; height: 40px; font-size: 1.25rem; }
+  .brand-link { gap: 7px; margin-inline-end: 2px; }
+  .brand-mark { height: 34px; }
+  .brand-word { font-size: 1.02rem; }
+}
+@media (max-width: 359px) { .brand-word { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

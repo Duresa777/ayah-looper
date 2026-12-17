@@ -65,6 +65,7 @@
       faqTitle: "FAQ & Help", faqSub: "Everything you need to know about Ayah Looper.",
       navSaved: "Saved", savedTitle: "Saved surahs", savedLede: "Your shortlist. Open one to pick up where you left off.", savedEmptyTitle: "Nothing saved yet", savedEmptyText: "Tap the bookmark on any surah to keep it here, one tap away.", saveSurah: "Save this surah", unsaveSurah: "Remove from saved", save: "Save", savedLabel: "Saved", savedToast: "Saved.", removedToast: "Removed from saved.", undo: "Undo", viewSaved: "View saved", continueTitle: "Continue memorizing", seeAll: "See all", noCutsYet: "No cuts yet", removeItem: "Remove {title} from saved",
       switchReciter: "Change reciter", keepTitle: "Keep {title} with {reciter}?", keepText: "You made {n} cuts with this reciter. They stay on this device either way. Save it to keep this version one tap away in Saved.", keepSave: "Save and switch", keepSkip: "Switch without saving", nameTitle: "Save surah", nameEditTitle: "Rename", nameHint: "Keep this name, or give it your own, like “Al-Mulk for Fajr”.", nameLabel: "Name", saveConfirm: "Save", renameAction: "Rename", renameItem: "Rename {title}", cancel: "Cancel", renamedToast: "Renamed.",
+      perReciterNote: "Cuts are kept separately for each reciter.", cutsEmptyTouch: "Each cut you make becomes an ayah here. Tap the Cut button each time an ayah ends.",
       a3: "Yes! If you are on a desktop browser that supports it, open <strong>Settings</strong> and choose <strong>Mini player</strong>. A small player pops out and stays on top of your other windows while you study."
     },
 
@@ -121,6 +122,7 @@
       readyTitle: "مستعد للبدء؟", readySub: "اختر سورة واصنع أول مقطع.",
       navSaved: "المحفوظات", savedTitle: "السور المحفوظة", savedLede: "قائمتك المختصرة. افتح إحداها لتكمل من حيث توقفت.", savedEmptyTitle: "لا يوجد شيء محفوظ بعد", savedEmptyText: "اضغط على علامة الحفظ في أي سورة لتبقى هنا، على بُعد نقرة.", saveSurah: "احفظ هذه السورة", unsaveSurah: "أزل من المحفوظات", save: "حفظ", savedLabel: "محفوظة", savedToast: "تم الحفظ.", removedToast: "أُزيلت من المحفوظات.", undo: "تراجع", viewSaved: "عرض المحفوظات", continueTitle: "تابع الحفظ", seeAll: "عرض الكل", noCutsYet: "لا مقاطع بعد", removeItem: "أزل {title} من المحفوظات",
       switchReciter: "تغيير القارئ", keepTitle: "هل تحتفظ بـ{title} بصوت {reciter}؟", keepText: "صنعت {n} مقاطع مع هذا القارئ، وستبقى على هذا الجهاز في كل الأحوال. احفظها لتكون هذه النسخة على بُعد نقرة في المحفوظات.", keepSave: "احفظ وبدّل", keepSkip: "بدّل دون حفظ", nameTitle: "حفظ السورة", nameEditTitle: "إعادة التسمية", nameHint: "أبقِ هذا الاسم، أو سمّها باسمك، مثل «الملك لصلاة الفجر».", nameLabel: "الاسم", saveConfirm: "حفظ", renameAction: "إعادة التسمية", renameItem: "إعادة تسمية {title}", cancel: "إلغاء", renamedToast: "تمت إعادة التسمية.",
+      perReciterNote: "تُحفظ المقاطع لكل قارئ على حدة.", cutsEmptyTouch: "كل قصّة تصنعها تصبح آيةً هنا. اضغط زر «قص» عند نهاية كل آية.",
       a3: "نعم! إذا كنت على متصفح حاسوب يدعم ذلك، افتح <strong>الإعدادات</strong> واختر <strong>المشغّل المصغّر</strong>. سيظهر مشغّل صغير يبقى فوق نوافذك الأخرى أثناء دراستك."
     },
 
@@ -177,6 +179,7 @@
       readyTitle: "شروع کرنے کے لیے تیار؟", readySub: "کوئی سورت چنیں اور پہلا حصہ بنائیں۔",
       navSaved: "محفوظ", savedTitle: "محفوظ سورتیں", savedLede: "آپ کی مختصر فہرست۔ کوئی کھولیں اور وہیں سے جاری رکھیں جہاں چھوڑا تھا۔", savedEmptyTitle: "ابھی کچھ محفوظ نہیں", savedEmptyText: "کسی بھی سورت پر بک مارک دبائیں تاکہ وہ یہاں ایک ٹیپ کے فاصلے پر رہے۔", saveSurah: "یہ سورت محفوظ کریں", unsaveSurah: "محفوظ سے ہٹائیں", save: "محفوظ کریں", savedLabel: "محفوظ", savedToast: "محفوظ ہو گئی۔", removedToast: "محفوظ سے ہٹا دی گئی۔", undo: "واپس کریں", viewSaved: "محفوظ دیکھیں", continueTitle: "حفظ جاری رکھیں", seeAll: "سب دیکھیں", noCutsYet: "ابھی کوئی حصہ نہیں", removeItem: "{title} کو محفوظ سے ہٹائیں",
       switchReciter: "قاری تبدیل کریں", keepTitle: "{title} بآوازِ {reciter} محفوظ رکھیں؟", keepText: "آپ نے اس قاری کے ساتھ {n} حصے بنائے ہیں۔ یہ ہر صورت اسی آلے پر رہیں گے۔ اسے محفوظ کریں تاکہ یہ نسخہ «محفوظ» میں ایک ٹیپ پر رہے۔", keepSave: "محفوظ کر کے تبدیل کریں", keepSkip: "محفوظ کیے بغیر تبدیل کریں", nameTitle: "سورت محفوظ کریں", nameEditTitle: "نام بدلیں", nameHint: "یہی نام رکھیں، یا اپنا نام دیں، جیسے «فجر کے لیے الملک»۔", nameLabel: "نام", saveConfirm: "محفوظ کریں", renameAction: "نام بدلیں", renameItem: "{title} کا نام بدلیں", cancel: "منسوخ", renamedToast: "نام بدل دیا گیا۔",
+      perReciterNote: "ہر قاری کے حصے الگ محفوظ ہوتے ہیں۔", cutsEmptyTouch: "آپ کا ہر کٹ یہاں ایک آیت بن جاتا ہے۔ ہر آیت ختم ہونے پر «کاٹیں» بٹن دبائیں۔",
       a3: "جی ہاں! اگر آپ کا ڈیسک ٹاپ براؤزر اسے سپورٹ کرتا ہے تو <strong>ترتیبات</strong> کھولیں اور <strong>منی پلیئر</strong> منتخب کریں۔ ایک چھوٹا پلیئر کھلے گا جو پڑھائی کے دوران دوسری ونڈوز کے اوپر رہے گا۔"
     },
 
@@ -233,6 +236,7 @@
       readyTitle: "Siap memulai?", readySub: "Pilih surah dan buat potongan pertama Anda.",
       navSaved: "Tersimpan", savedTitle: "Surah tersimpan", savedLede: "Daftar pilihan Anda. Buka salah satu untuk melanjutkan dari terakhir kali.", savedEmptyTitle: "Belum ada yang disimpan", savedEmptyText: "Ketuk penanda pada surah mana pun agar tersimpan di sini, cukup sekali ketuk.", saveSurah: "Simpan surah ini", unsaveSurah: "Hapus dari tersimpan", save: "Simpan", savedLabel: "Tersimpan", savedToast: "Tersimpan.", removedToast: "Dihapus dari tersimpan.", undo: "Urungkan", viewSaved: "Lihat tersimpan", continueTitle: "Lanjutkan hafalan", seeAll: "Lihat semua", noCutsYet: "Belum ada potongan", removeItem: "Hapus {title} dari tersimpan",
       switchReciter: "Ganti qari", keepTitle: "Simpan {title} oleh {reciter}?", keepText: "Anda membuat {n} potongan dengan qari ini. Potongan tetap ada di perangkat ini. Simpan agar versi ini selalu sekali ketuk di Tersimpan.", keepSave: "Simpan lalu ganti", keepSkip: "Ganti tanpa menyimpan", nameTitle: "Simpan surah", nameEditTitle: "Ganti nama", nameHint: "Pakai nama ini, atau beri nama sendiri, misalnya “Al-Mulk untuk Subuh”.", nameLabel: "Nama", saveConfirm: "Simpan", renameAction: "Ganti nama", renameItem: "Ganti nama {title}", cancel: "Batal", renamedToast: "Nama diganti.",
+      perReciterNote: "Potongan disimpan terpisah untuk setiap qari.", cutsEmptyTouch: "Setiap potongan menjadi satu ayat di sini. Ketuk tombol Potong setiap kali satu ayat selesai.",
       a3: "Ya! Jika browser desktop Anda mendukungnya, buka <strong>Pengaturan</strong> lalu pilih <strong>Pemutar mini</strong>. Pemutar kecil akan muncul dan tetap di atas jendela lain saat Anda belajar."
     },
 
@@ -289,6 +293,7 @@
       readyTitle: "Başlamaya hazır mısın?", readySub: "Bir sure seç ve ilk kesitini yap.",
       navSaved: "Kaydedilenler", savedTitle: "Kaydedilen sureler", savedLede: "Kısa listen. Birini aç, kaldığın yerden devam et.", savedEmptyTitle: "Henüz kaydedilen yok", savedEmptyText: "Herhangi bir suredeki yer imine dokun, burada bir dokunuş uzağında dursun.", saveSurah: "Bu sureyi kaydet", unsaveSurah: "Kaydedilenlerden çıkar", save: "Kaydet", savedLabel: "Kaydedildi", savedToast: "Kaydedildi.", removedToast: "Kaydedilenlerden çıkarıldı.", undo: "Geri al", viewSaved: "Kaydedilenleri gör", continueTitle: "Ezberlemeye devam et", seeAll: "Tümünü gör", noCutsYet: "Henüz kesit yok", removeItem: "{title} suresini kaydedilenlerden çıkar",
       switchReciter: "Kâriyi değiştir", keepTitle: "{reciter} okuyuşuyla {title} saklansın mı?", keepText: "Bu kâriyle {n} kesit yaptın. Kesitler her durumda bu cihazda kalır. Bu sürümü Kaydedilenler'de bir dokunuşla bulmak için kaydet.", keepSave: "Kaydet ve değiştir", keepSkip: "Kaydetmeden değiştir", nameTitle: "Sureyi kaydet", nameEditTitle: "Yeniden adlandır", nameHint: "Bu adı koru ya da kendi adını ver, örneğin “Sabah için Mülk”.", nameLabel: "Ad", saveConfirm: "Kaydet", renameAction: "Yeniden adlandır", renameItem: "{title} adını değiştir", cancel: "Vazgeç", renamedToast: "Ad değiştirildi.",
+      perReciterNote: "Kesitler her kâri için ayrı saklanır.", cutsEmptyTouch: "Yaptığın her kesit burada bir ayet olur. Her ayet bittiğinde Kes düğmesine dokun.",
       a3: "Evet! Destekleyen bir masaüstü tarayıcıdaysan <strong>Ayarlar</strong>'ı aç ve <strong>Mini oynatıcı</strong>'yı seç. Küçük bir oynatıcı açılır ve çalışırken diğer pencerelerin üstünde kalır."
     },
 
@@ -345,6 +350,7 @@
       readyTitle: "Prêt à commencer ?", readySub: "Choisissez une sourate et faites votre première coupe.",
       navSaved: "Enregistrées", savedTitle: "Sourates enregistrées", savedLede: "Votre sélection. Ouvrez-en une pour reprendre là où vous vous étiez arrêté.", savedEmptyTitle: "Rien d’enregistré pour l’instant", savedEmptyText: "Touchez le signet d’une sourate pour la garder ici, à portée de main.", saveSurah: "Enregistrer cette sourate", unsaveSurah: "Retirer des enregistrées", save: "Enregistrer", savedLabel: "Enregistrée", savedToast: "Enregistrée.", removedToast: "Retirée des enregistrées.", undo: "Annuler", viewSaved: "Voir les enregistrées", continueTitle: "Continuer la mémorisation", seeAll: "Tout voir", noCutsYet: "Pas encore de coupes", removeItem: "Retirer {title} des enregistrées",
       switchReciter: "Changer de récitateur", keepTitle: "Garder {title} par {reciter} ?", keepText: "Vous avez fait {n} coupes avec ce récitateur. Elles restent sur cet appareil dans tous les cas. Enregistrez cette version pour la retrouver en un geste dans Enregistrées.", keepSave: "Enregistrer et changer", keepSkip: "Changer sans enregistrer", nameTitle: "Enregistrer la sourate", nameEditTitle: "Renommer", nameHint: "Gardez ce nom ou donnez-lui le vôtre, par exemple « Al-Mulk pour Fajr ».", nameLabel: "Nom", saveConfirm: "Enregistrer", renameAction: "Renommer", renameItem: "Renommer {title}", cancel: "Annuler", renamedToast: "Renommée.",
+      perReciterNote: "Les coupes sont conservées séparément pour chaque récitateur.", cutsEmptyTouch: "Chaque coupe devient un verset ici. Touchez le bouton Couper à la fin de chaque verset.",
       a3: "Oui ! Sur un navigateur d’ordinateur compatible, ouvrez les <strong>Paramètres</strong> et choisissez <strong>Mini-lecteur</strong>. Un petit lecteur s’ouvre et reste au-dessus de vos autres fenêtres pendant que vous étudiez."
     },
 
@@ -401,6 +407,7 @@
       readyTitle: "¿Listo para empezar?", readySub: "Elige una sura y haz tu primer corte.",
       navSaved: "Guardadas", savedTitle: "Suras guardadas", savedLede: "Tu lista corta. Abre una para seguir donde lo dejaste.", savedEmptyTitle: "Aún no hay nada guardado", savedEmptyText: "Toca el marcador de cualquier sura para tenerla aquí, a un toque.", saveSurah: "Guardar esta sura", unsaveSurah: "Quitar de guardadas", save: "Guardar", savedLabel: "Guardada", savedToast: "Guardada.", removedToast: "Quitada de guardadas.", undo: "Deshacer", viewSaved: "Ver guardadas", continueTitle: "Sigue memorizando", seeAll: "Ver todas", noCutsYet: "Sin cortes aún", removeItem: "Quitar {title} de guardadas",
       switchReciter: "Cambiar recitador", keepTitle: "¿Guardar {title} por {reciter}?", keepText: "Hiciste {n} cortes con este recitador. Se quedan en este dispositivo de todos modos. Guárdala para tener esta versión a un toque en Guardadas.", keepSave: "Guardar y cambiar", keepSkip: "Cambiar sin guardar", nameTitle: "Guardar sura", nameEditTitle: "Renombrar", nameHint: "Deja este nombre o ponle el tuyo, como «Al-Mulk para el Fajr».", nameLabel: "Nombre", saveConfirm: "Guardar", renameAction: "Renombrar", renameItem: "Renombrar {title}", cancel: "Cancelar", renamedToast: "Renombrada.",
+      perReciterNote: "Los cortes se guardan por separado para cada recitador.", cutsEmptyTouch: "Cada corte se convierte aquí en una aleya. Toca el botón Cortar cada vez que termine una aleya.",
       a3: "¡Sí! En un navegador de escritorio compatible, abre <strong>Ajustes</strong> y elige <strong>Mini reproductor</strong>. Aparece un reproductor pequeño que se queda encima de tus otras ventanas mientras estudias."
     },
 
@@ -457,6 +464,7 @@
       readyTitle: "Готовы начать?", readySub: "Выберите суру и сделайте первый отрезок.",
       navSaved: "Сохранённые", savedTitle: "Сохранённые суры", savedLede: "Ваш короткий список. Откройте суру, чтобы продолжить с того места, где остановились.", savedEmptyTitle: "Пока ничего не сохранено", savedEmptyText: "Нажмите на закладку у любой суры, чтобы она была здесь, в одном касании.", saveSurah: "Сохранить эту суру", unsaveSurah: "Убрать из сохранённых", save: "Сохранить", savedLabel: "Сохранено", savedToast: "Сохранено.", removedToast: "Убрано из сохранённых.", undo: "Отменить", viewSaved: "Открыть сохранённые", continueTitle: "Продолжить заучивание", seeAll: "Все", noCutsYet: "Отрезков пока нет", removeItem: "Убрать {title} из сохранённых",
       switchReciter: "Сменить чтеца", keepTitle: "Сохранить «{title}» в исполнении {reciter}?", keepText: "Вы сделали отрезков с этим чтецом: {n}. Они в любом случае останутся на этом устройстве. Сохраните эту версию, чтобы она была в «Сохранённых» в одно касание.", keepSave: "Сохранить и сменить", keepSkip: "Сменить без сохранения", nameTitle: "Сохранить суру", nameEditTitle: "Переименовать", nameHint: "Оставьте это название или дайте своё, например «Аль-Мульк перед фаджром».", nameLabel: "Название", saveConfirm: "Сохранить", renameAction: "Переименовать", renameItem: "Переименовать «{title}»", cancel: "Отмена", renamedToast: "Переименовано.",
+      perReciterNote: "Отрезки хранятся отдельно для каждого чтеца.", cutsEmptyTouch: "Каждый отрезок становится здесь аятом. Нажимайте кнопку «Отрезать» в конце каждого аята.",
       a3: "Да! В поддерживаемом браузере на компьютере откройте <strong>Настройки</strong> и выберите <strong>Мини-плеер</strong>. Появится небольшой плеер, который остаётся поверх других окон, пока вы занимаетесь."
     },
 
@@ -513,6 +521,7 @@
       readyTitle: "শুরু করতে প্রস্তুত?", readySub: "একটি সূরা বেছে নিন এবং প্রথম অংশ কাটুন।",
       navSaved: "সংরক্ষিত", savedTitle: "সংরক্ষিত সূরা", savedLede: "আপনার ছোট তালিকা। একটি খুলে যেখানে থেমেছিলেন সেখান থেকে শুরু করুন।", savedEmptyTitle: "এখনো কিছু সংরক্ষিত নেই", savedEmptyText: "যেকোনো সূরার বুকমার্কে ট্যাপ করুন, এক ট্যাপেই এখানে পাবেন।", saveSurah: "এই সূরা সংরক্ষণ করুন", unsaveSurah: "সংরক্ষিত থেকে সরান", save: "সংরক্ষণ", savedLabel: "সংরক্ষিত", savedToast: "সংরক্ষিত হয়েছে।", removedToast: "সংরক্ষিত থেকে সরানো হয়েছে।", undo: "ফিরিয়ে আনুন", viewSaved: "সংরক্ষিত দেখুন", continueTitle: "মুখস্থ চালিয়ে যান", seeAll: "সব দেখুন", noCutsYet: "এখনো কোনো অংশ নেই", removeItem: "{title} সংরক্ষিত থেকে সরান",
       switchReciter: "ক্বারী বদলান", keepTitle: "{reciter}-এর কণ্ঠে {title} রাখবেন?", keepText: "এই ক্বারীর সাথে আপনি {n}টি অংশ কেটেছেন। সেগুলো যেকোনো অবস্থায় এই ডিভাইসে থাকবে। সংরক্ষণ করলে এই সংস্করণটি সংরক্ষিত তালিকায় এক ট্যাপে পাবেন।", keepSave: "সংরক্ষণ করে বদলান", keepSkip: "সংরক্ষণ না করে বদলান", nameTitle: "সূরা সংরক্ষণ", nameEditTitle: "নাম বদলান", nameHint: "এই নামটি রাখুন, অথবা নিজের নাম দিন, যেমন “ফজরের জন্য আল-মুলক”।", nameLabel: "নাম", saveConfirm: "সংরক্ষণ", renameAction: "নাম বদলান", renameItem: "{title}-এর নাম বদলান", cancel: "বাতিল", renamedToast: "নাম বদলানো হয়েছে।",
+      perReciterNote: "প্রতিটি ক্বারীর অংশ আলাদাভাবে রাখা হয়।", cutsEmptyTouch: "আপনার প্রতিটি কাট এখানে একটি আয়াত হয়ে যায়। প্রতিটি আয়াত শেষ হলে কাটুন বোতামে ট্যাপ করুন।",
       a3: "হ্যাঁ! সমর্থিত ডেস্কটপ ব্রাউজারে <strong>সেটিংস</strong> খুলে <strong>মিনি প্লেয়ার</strong> বেছে নিন। একটি ছোট প্লেয়ার খুলবে যা পড়ার সময় অন্য সব উইন্ডোর উপরে থাকবে।"
     },
 
@@ -569,6 +578,7 @@
       readyTitle: "शुरू करने के लिए तैयार?", readySub: "कोई सूरह चुनें और पहला हिस्सा काटें।",
       navSaved: "सहेजे गए", savedTitle: "सहेजी गई सूरह", savedLede: "आपकी छोटी सूची। कोई खोलें और वहीं से जारी रखें जहाँ छोड़ा था।", savedEmptyTitle: "अभी कुछ सहेजा नहीं गया", savedEmptyText: "किसी भी सूरह पर बुकमार्क दबाएँ, वह यहाँ एक टैप की दूरी पर रहेगी।", saveSurah: "यह सूरह सहेजें", unsaveSurah: "सहेजे गए से हटाएँ", save: "सहेजें", savedLabel: "सहेजी गई", savedToast: "सहेज ली गई।", removedToast: "सहेजे गए से हटा दी गई।", undo: "पूर्ववत करें", viewSaved: "सहेजे गए देखें", continueTitle: "याद करना जारी रखें", seeAll: "सभी देखें", noCutsYet: "अभी कोई हिस्सा नहीं", removeItem: "{title} को सहेजे गए से हटाएँ",
       switchReciter: "क़ारी बदलें", keepTitle: "{reciter} की आवाज़ में {title} रखें?", keepText: "आपने इस क़ारी के साथ {n} हिस्से बनाए हैं। वे हर हाल में इसी डिवाइस पर रहेंगे। सहेजें ताकि यह संस्करण सहेजे गए में एक टैप पर रहे।", keepSave: "सहेजें और बदलें", keepSkip: "बिना सहेजे बदलें", nameTitle: "सूरह सहेजें", nameEditTitle: "नाम बदलें", nameHint: "यही नाम रखें, या अपना नाम दें, जैसे “फ़ज्र के लिए अल-मुल्क”।", nameLabel: "नाम", saveConfirm: "सहेजें", renameAction: "नाम बदलें", renameItem: "{title} का नाम बदलें", cancel: "रद्द करें", renamedToast: "नाम बदल दिया गया।",
+      perReciterNote: "हर क़ारी के हिस्से अलग-अलग रखे जाते हैं।", cutsEmptyTouch: "आपका हर कट यहाँ एक आयत बन जाता है। हर आयत ख़त्म होने पर काटें बटन दबाएँ।",
       a3: "हाँ! समर्थित डेस्कटॉप ब्राउज़र में <strong>सेटिंग्स</strong> खोलें और <strong>मिनी प्लेयर</strong> चुनें। एक छोटा प्लेयर खुलेगा जो पढ़ाई के दौरान बाकी विंडो के ऊपर रहेगा।"
     }
   };
@@ -614,5 +624,32 @@
     }
   }
 
-  window.AL_I18N = { t, apply, extend, lang, isRTL: () => RTL.includes(lang()) };
+  // Language picker for pages without the player's own language window (Library, Help)
+  const NAMES = { en: 'English', ar: 'العربية', ur: 'اردو', id: 'Bahasa Indonesia', tr: 'Türkçe', fr: 'Français', es: 'Español', ru: 'Русский', bn: 'বাংলা', hi: 'हिन्दी' };
+  let picker;
+  function openPicker() {
+    if (!picker) {
+      picker = document.createElement('div');
+      picker.className = 'modal-overlay'; picker.setAttribute('role', 'dialog'); picker.setAttribute('aria-modal', 'true');
+      picker.innerHTML = '<div class="modal-content"><button class="close-modal" type="button" data-i18n-aria="close" aria-label="Close"><i class="ph ph-x"></i></button>' +
+        '<h3 data-i18n="langTitle"></h3><p class="modal-lede" data-i18n="langLede"></p><div class="lang-grid"></div></div>';
+      const grid = picker.querySelector('.lang-grid');
+      Object.keys(NAMES).forEach(code => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'settings-list-btn lang-select';
+        b.dataset.lang = code; b.textContent = NAMES[code];
+        b.addEventListener('click', () => { apply(code); picker.classList.remove('show'); });
+        grid.appendChild(b);
+      });
+      const close = () => picker.classList.remove('show');
+      picker.querySelector('.close-modal').addEventListener('click', close);
+      picker.addEventListener('click', (e) => { if (e.target === picker) close(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+      document.body.appendChild(picker);
+      apply();
+    }
+    picker.classList.add('show');
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-open-lang]'); if (b) { e.preventDefault(); openPicker(); } });
+
+  window.AL_I18N = { t, apply, extend, lang, openPicker, isRTL: () => RTL.includes(lang()) };
 })();
