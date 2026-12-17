@@ -1,7 +1,7 @@
 // Ayah Looper service worker
 // Pages and code: network first, so updates reach people right away.
 // Fonts, icons and images: cache first, for speed. Everything works offline once visited.
-const VERSION = 'ayah-looper-v10-2026-12';
+const VERSION = 'ayah-looper-v11-2026-12';
 const CORE = ['/', '/index.html', '/library.html', '/faq.html', '/app.js', '/i18n.js', '/saved.js', '/theme.js', '/player.js', '/library.js', '/faq.js', '/styles.css',
               '/icons/icons.css', '/icons/Phosphor.woff2', '/icons/Phosphor-Fill.woff2', '/icons/Phosphor-Bold.woff2', '/favicon.png', '/favicon-96.png', '/favicon.ico', '/crest-128.png', '/crest-256.png', '/icon-192.png', '/icon-512.png', '/manifest.json'];
 
