@@ -268,9 +268,10 @@ async function saveCutsToPhone() {
     if (window.currentUser && window.db) {
         try {
             const docRef = doc(window.db, "users", window.currentUser.uid, "cuts", currentFileKey);
+            const clean = sanitizeSlices(slices) || [];
             await setDoc(docRef, {
-                savedSlices: slices,
-                savedLastTime: lastCutTime
+                savedSlices: clean,
+                savedLastTime: clean.length ? clean[clean.length - 1].end : 0
             });
         } catch (err) {
             console.error("Error saving to cloud:", err);
@@ -278,10 +279,27 @@ async function saveCutsToPhone() {
     }
 }
 
+// Cuts can come from an imported file, the cloud or older saved data, so never trust their shape:
+// keep only real time ranges (numbers, start before end, under 10 hours), at most 2,000, in order.
+const MAX_CUTS = 2000;
+function sanitizeSlices(list) {
+    if (!Array.isArray(list)) return null;
+    const clean = [];
+    for (const s of list.slice(0, MAX_CUTS)) {
+        if (!s || typeof s !== 'object') continue;
+        const start = Number(s.start), end = Number(s.end);
+        if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start || end > 36000) continue;
+        clean.push({ start: Math.round(start * 1000) / 1000, end: Math.round(end * 1000) / 1000 });
+    }
+    clean.sort((a, b) => a.start - b.start);
+    clean.forEach((s, i) => { s.id = i + 1; });
+    return clean;
+}
+
 async function loadCutsFromPhone() {
     const apply = (list, lastTime, statusKey) => {
-        slices = list || [];
-        lastCutTime = lastTime != null ? lastTime : (slices.length ? slices[slices.length - 1].end : 0.0);
+        slices = sanitizeSlices(list) || [];
+        lastCutTime = slices.length ? slices[slices.length - 1].end : 0.0;
         renderSlices();
         setStatus(statusKey, { n: slices.length });
     };
@@ -317,12 +335,13 @@ async function loadCutsFromPhone() {
     // 2. This device
     const savedData = localStorage.getItem(currentFileKey);
     if (savedData) {
-        apply(JSON.parse(savedData), null, 'statusLoadedLocal');
+        let parsed = null; try { parsed = JSON.parse(savedData); } catch (e) {}
+        apply(parsed, null, 'statusLoadedLocal');
         return;
     }
     if (legacyFileKey && !localStorage.getItem(migratedFlag())) {
         const legacy = localStorage.getItem(legacyFileKey);
-        const list = legacy ? JSON.parse(legacy) : [];
+        let list = []; try { list = sanitizeSlices(JSON.parse(legacy)) || []; } catch (e) {}
         if (list.length) {
             apply(list, null, 'statusLoadedLocal');
             localStorage.setItem(currentFileKey, legacy);
@@ -368,12 +387,13 @@ importBtn.addEventListener('click', () => { importInput.click(); });
 importInput.addEventListener('change', (event) => {
     const file = event.target.files[0];
     if (!file) return;
+    if (file.size > 1024 * 1024) { setStatus('errBadFile'); importInput.value = ''; return; } // real cut files are a few KB
 
     const reader = new FileReader();
     reader.onload = function(e) {
         try {
-            const importedSlices = JSON.parse(e.target.result);
-            if (Array.isArray(importedSlices)) {
+            const importedSlices = sanitizeSlices(JSON.parse(e.target.result));
+            if (importedSlices && importedSlices.length) {
                 slices = importedSlices;
                 lastCutTime = slices.length > 0 ? slices[slices.length - 1].end : 0.0;
                 saveCutsToPhone();
@@ -809,25 +829,21 @@ pipBtn.addEventListener('click', async () => {
             height: 240
         });
 
+        // Same stylesheets as the page (icons included): files by their full address, inline <style> by copying
         [...document.styleSheets].forEach((styleSheet) => {
-            try {
-                const cssRules = [...styleSheet.cssRules].map((rule) => rule.cssText).join('');
-                const style = document.createElement('style');
-                style.textContent = cssRules;
-                pipWindow.document.head.appendChild(style);
-            } catch (e) {
+            if (styleSheet.href) {
                 const link = document.createElement('link');
                 link.rel = 'stylesheet';
-                link.type = styleSheet.type;
-                link.media = styleSheet.media;
                 link.href = styleSheet.href;
                 pipWindow.document.head.appendChild(link);
+                return;
             }
+            try {
+                const style = document.createElement('style');
+                style.textContent = [...styleSheet.cssRules].map((rule) => rule.cssText).join('');
+                pipWindow.document.head.appendChild(style);
+            } catch (e) { /* unreadable sheet: skip */ }
         });
-
-        const script = document.createElement('script');
-        script.src = "https://unpkg.com/@phosphor-icons/web@2.1.1";
-        pipWindow.document.head.appendChild(script);
 
         pipWindow.document.body.className = document.body.className;
         const titleText = document.getElementById('displayTitle') ? document.getElementById('displayTitle').innerText : 'Ayah Looper';

@@ -14,8 +14,21 @@
 
   // ---------- storage ----------
   function read() {
-    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.items)) { d.removed = d.removed || {}; return d; } } catch (e) {}
+    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.items)) return clean(d); } catch (e) {}
     return { items: [], removed: {}, updatedAt: 0 };
+  }
+  // Saved lists can come back from the cloud, so keep only the expected fields, as plain short values
+  const str = (v, n) => (typeof v === 'string' ? v : '').slice(0, n);
+  function clean(d) {
+    const items = (Array.isArray(d.items) ? d.items : []).slice(0, 300).map(i => (i && typeof i === 'object') ? {
+      id: str(i.id, 120), audio: str(i.audio, 300), title: str(i.title, 60), reciter: str(i.reciter, 80), rk: str(i.rk, 20),
+      ar: str(i.ar, 60), name: str(i.name, 80) || undefined,
+      number: Number.isInteger(i.number) && i.number >= 1 && i.number <= 114 ? i.number : null,
+      savedAt: Number(i.savedAt) || 0, lastOpened: Number(i.lastOpened) || undefined
+    } : null).filter(i => i && i.id && i.title);
+    const removed = {};
+    if (d.removed && typeof d.removed === 'object') Object.keys(d.removed).slice(0, 500).forEach(k => { const t = Number(d.removed[k]); if (t) removed[str(k, 120)] = t; });
+    return { items, removed, updatedAt: Number(d.updatedAt) || 0 };
   }
   function write(d, silent) {
     d.updatedAt = Date.now();
@@ -42,7 +55,7 @@
   const api = {
     list() { return read().items.slice().sort((a, b) => (b.lastOpened || b.savedAt) - (a.lastOpened || a.savedAt)); },
     raw: read,
-    replace(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} window.dispatchEvent(new CustomEvent('ayah:saved', { detail: d })); },
+    replace(d) { d = clean(d || {}); try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} window.dispatchEvent(new CustomEvent('ayah:saved', { detail: d })); },
     idFor,
     has(id) { return read().items.some(i => i.id === id); },
     add(item) {
@@ -54,6 +67,7 @@
     remove(id) { const d = read(); d.items = d.items.filter(i => i.id !== id); d.removed[id] = Date.now(); write(d); },
     // Combine this browser's list with the cloud copy: newest save or removal of each surah wins
     merge(a, b) {
+      a = clean(a || {}); b = clean(b || {});
       const removed = Object.assign({}, a.removed || {});
       for (const k in (b.removed || {})) removed[k] = Math.max(removed[k] || 0, b.removed[k]);
       const byId = {};

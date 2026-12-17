@@ -1,9 +1,9 @@
 // Ayah Looper service worker
 // Pages and code: network first, so updates reach people right away.
 // Fonts, icons and images: cache first, for speed. Everything works offline once visited.
-const VERSION = 'ayah-looper-v8-2026-12';
-const CORE = ['/', '/index.html', '/library.html', '/faq.html', '/app.js', '/i18n.js', '/saved.js', '/styles.css',
-              '/favicon.png', '/crest-128.png', '/crest-256.png', '/icon-192.png', '/icon-512.png', '/manifest.json'];
+const VERSION = 'ayah-looper-v9-2026-12';
+const CORE = ['/', '/index.html', '/library.html', '/faq.html', '/app.js', '/i18n.js', '/saved.js', '/theme.js', '/player.js', '/library.js', '/faq.js', '/styles.css',
+              '/icons/icons.css', '/icons/Phosphor.woff2', '/icons/Phosphor-Fill.woff2', '/icons/Phosphor-Bold.woff2', '/favicon.png', '/crest-128.png', '/crest-256.png', '/icon-192.png', '/icon-512.png', '/manifest.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -42,7 +42,7 @@ self.addEventListener('fetch', (e) => {
   }
 
   // Cache first for static assets (same-origin images, Google Fonts, icon font)
-  if (sameOrigin || /fonts\.(googleapis|gstatic)\.com|unpkg\.com/.test(url.host)) {
+  if (sameOrigin || /fonts\.(googleapis|gstatic)\.com/.test(url.host)) {
     e.respondWith(
       caches.match(req).then((hit) => hit || fetch(req).then((res) => {
         if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }

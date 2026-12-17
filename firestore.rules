@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Each signed-in person can only reach their own folder: users/<their id>/cuts/...
+    match /users/{userId}/cuts/{docId} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && docId.size() <= 150
+        && validData(request.resource.data);
+    }
+
+    // Everything else in the database is closed to the website
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+
+  function isOwner(userId) {
+    return request.auth != null && request.auth.uid == userId;
+  }
+
+  // Only the fields Ayah Looper writes, with sensible sizes
+  function validData(d) {
+    return d.keys().hasOnly(['savedSlices', 'savedLastTime', 'items', 'removed', 'updatedAt', 'migratedTo'])
+      && (!('savedSlices' in d) || (d.savedSlices is list && d.savedSlices.size() <= 2000))
+      && (!('savedLastTime' in d) || d.savedLastTime is number)
+      && (!('items' in d) || (d.items is list && d.items.size() <= 300))
+      && (!('removed' in d) || (d.removed is map && d.removed.size() <= 500))
+      && (!('updatedAt' in d) || d.updatedAt is number)
+      && (!('migratedTo' in d) || (d.migratedTo is string && d.migratedTo.size() <= 20));
+  }
+}
