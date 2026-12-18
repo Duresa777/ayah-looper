@@ -198,7 +198,7 @@ button { cursor: pointer; }
   .brand-mark { height: 34px; }
   .brand-word { font-size: 1.02rem; }
 }
-@media (max-width: 359px) { .brand-word { display: none; } }
+@media (max-width: 374px) { .brand-word { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

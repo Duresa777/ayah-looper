@@ -31,7 +31,9 @@
 
   // ---------------------------------------------------------------- data
   let chapters = [];                       // [1..114] → { id, en, ar, page, ayahs }
-  const chapter = (s) => chapters[s] || { id: s, en: 'Surah ' + s, ar: '', page: 1, ayahs: 0 };
+  const chapter = (s) => chapters[s] || { id: s, en: 'Surah ' + s, ar: '', page: 1, ayahs: 0, meaning: '' };
+  // the surah's name as this reader expects it: Arabic in Arabic and Urdu, transliterated elsewhere
+  const sname = (s) => (['ar', 'ur'].includes(window.AL_I18N.lang()) && chapter(s).ar) ? chapter(s).ar : chapter(s).en;
   async function loadChapters() {
     const d = await getJSON(`${API}/chapters?language=en`);
     (d.chapters || []).forEach(c => {
@@ -45,6 +47,8 @@
     });
   }
 
+  // the surah a page is "about": the last one that starts on it, otherwise the one it continues
+  const mainSurah = (d) => { const st = d.words.filter(w => w.a === 1).map(w => w.s); return st.length ? st[st.length - 1] : d.words[0].s; };
   const pageData = new Map();
   function loadPage(p) {
     if (!pageData.has(p)) {
@@ -184,7 +188,7 @@
             s.classList.add('end');
             s.tabIndex = 0;
             s.setAttribute('role', 'button');
-            s.setAttribute('aria-label', t('muAyahOf', { surah: chapter(w.s).en, a: w.a }));
+            s.setAttribute('aria-label', t('muAyahOf', { surah: sname(w.s), a: w.a }));
           }
           line.append(s);
         });
@@ -211,8 +215,8 @@
       text.classList.remove('measure');
       const inner = 88.8;                                  // text width as % of the page (padding 5.6% each side)
       if (!max) return;                                    // not on screen yet: sized when it is shown
-      const size = Math.min(inner * 100 / max * (p <= 2 ? 0.8 : 0.985), 6.2);
-      sizes.set(p, { size, bas: bw ? Math.min(inner * 0.5 * 100 / bw, size * 1.1) : size });
+      const size = p <= 2 ? Math.min(inner * 100 / max * 0.8, 12) : Math.min(inner * 100 / max * 0.985, 6.2);
+      sizes.set(p, { size, bas: bw ? Math.min(inner * 0.6 * 100 / bw, size * 1.7) : size });
     }
     const z = sizes.get(p);
     text.style.fontSize = z.size + 'cqw';
@@ -260,11 +264,11 @@
   async function paintWhere() {
     const p = shown()[0];
     let s = null, juz = null;
-    try { const d = await loadPage(p); s = d.words[0].s; juz = d.juz; } catch (e) {}
+    try { const d = await loadPage(p); s = mainSurah(d); juz = d.juz; } catch (e) {}
     if (p !== shown()[0]) return;
     const c = s ? chapter(s) : null;
     $('muWhereAr').textContent = c ? c.ar : '';
-    $('muWhereName').textContent = c ? c.en : t('muTitle');
+    $('muWhereName').textContent = c ? sname(c.id) : t('muTitle');
     $('muWhereMeta').textContent = [t('muPage', { n: shown().join('–') }), juz ? t('muJuz', { n: juz }) : null].filter(Boolean).join(' · ');
     if (!playing()) paintNow();
   }
@@ -292,7 +296,7 @@
     popFor = { s, a, p };
     selected = s + ':' + a;
     paintMarks();
-    $('muPopTitle').textContent = t('muAyahOf', { surah: chapter(s).en, a });
+    $('muPopTitle').textContent = t('muAyahOf', { surah: sname(s), a });
     // the page third this ayah sits in (lines 1–5, 6–10 or 11–15), as the looper splits it
     pageData.get(p).then(d => {
       const third = THIRDS.findIndex(([x, y]) => lineNo >= x && lineNo <= y);
@@ -414,11 +418,11 @@
     const rk = $('muReciter').value;
     if (cur && reciting) {
       const [s, a] = reciting.split(':').map(Number);
-      $('muNow').textContent = t('muAyahOf', { surah: chapter(s).en, a });
+      $('muNow').textContent = t('muAyahOf', { surah: sname(s), a });
     } else {
       const d = pageData.get(shown()[0]);
       $('muNow').textContent = t('muListenPage', { n: shown()[0] });
-      if (d) d.then(x => { if (!playing() && !reciting) $('muNow').textContent = t('muListenFrom', { surah: chapter(x.words[0].s).en, a: x.words[0].a }); }).catch(() => {});
+      if (d) d.then(x => { if (!playing() && !reciting) $('muNow').textContent = t('muListenFrom', { surah: sname(x.words[0].s), a: x.words[0].a }); }).catch(() => {});
     }
     $('muNowSub').textContent = t('rec_' + rk);
     const b = $('muPlay');
@@ -481,7 +485,7 @@
       try {
         const tm = await window.AL_SPLIT.timings($('muReciter').value, f.s);
         const v = tm.verses.find(x => x.n === f.a); if (!v) return;
-        playFrom(f.s, f.a, { from: v.from / 1000, to: v.to / 1000, keys: [f.s + ':' + f.a], label: t('muLoopingAyah', { surah: chapter(f.s).en, a: f.a }) });
+        playFrom(f.s, f.a, { from: v.from / 1000, to: v.to / 1000, keys: [f.s + ':' + f.a], label: t('muLoopingAyah', { surah: sname(f.s), a: f.a }) });
       } catch (e) { toast(t(e && e.message === 'mismatch' ? 'muMismatch' : 'muAudioFail')); }
     });
     $('muActThird').addEventListener('click', async () => {
@@ -570,7 +574,7 @@
       b.append(el('span', 'n', s), nm, el('span', 'ar arabic', c.ar));
       li.append(b); list.append(li);
     }
-    if (here) here.then(d => { curS = d.words[0].s; const b = list.querySelector(`button[data-s="${curS}"]`); if (b) b.setAttribute('aria-current', 'true'); }).catch(() => {});
+    if (here) here.then(d => { curS = mainSurah(d); const b = list.querySelector(`button[data-s="${curS}"]`); if (b) b.setAttribute('aria-current', 'true'); }).catch(() => {});
     const grid = $('muJuzGrid');
     if (!grid.children.length) JUZ.forEach((p, i) => {
       const b = el('button'); b.type = 'button'; b.dataset.p = p;
