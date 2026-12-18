@@ -639,6 +639,38 @@ function renderSlices() {
     window.dispatchEvent(new CustomEvent('ayah:cuts'));
 }
 
+// --- Now playing: softly mark the part (and its page) the recitation is in, and keep it in view ---
+let nowIndex = -1, listTouchedAt = 0;
+const cutsBox = document.getElementById('cutsContainer');
+if (cutsBox) ['wheel', 'touchstart', 'pointerdown'].forEach(ev => cutsBox.addEventListener(ev, () => { listTouchedAt = Date.now(); }, { passive: true }));
+function markNow(force) {
+    const t = video.currentTime;
+    let i = -1;
+    if (video.getAttribute('src') && !video.paused || force) i = slices.findIndex(s => t >= s.start && t < s.end);
+    if (i === nowIndex && !force) return;
+    nowIndex = i;
+    sliceList.querySelectorAll('.is-now').forEach(el => el.classList.remove('is-now'));
+    if (i < 0) return;
+    const li = sliceList.querySelector(`.cut-item[data-index="${i}"]`);
+    if (!li) return;
+    li.classList.add('is-now');
+    let h = li.previousElementSibling;
+    while (h && !h.classList.contains('page-group')) h = h.previousElementSibling;
+    if (h && slices[i].page) h.classList.add('is-now');
+    // keep it visible inside the list, unless the person scrolled the list in the last few seconds
+    if (cutsBox && Date.now() - listTouchedAt > 4000) {
+        const box = cutsBox.getBoundingClientRect(), r = li.getBoundingClientRect();
+        if (r.top < box.top + 8 || r.bottom > box.bottom - 8) {
+            const target = cutsBox.scrollTop + (r.top - box.top) - box.height / 3;
+            cutsBox.scrollTo({ top: Math.max(0, target), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }
+    }
+}
+video.addEventListener('timeupdate', () => markNow(false));
+video.addEventListener('seeked', () => markNow(true));
+video.addEventListener('pause', () => markNow(true));
+window.addEventListener('ayah:cuts', () => { nowIndex = -1; markNow(true); });
+
 function markActive() {
     document.querySelectorAll('#sliceList .cut-item').forEach(li => {
         const i = Number(li.dataset.index);

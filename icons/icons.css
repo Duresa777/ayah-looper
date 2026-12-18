@@ -1,7 +1,7 @@
 /* Phosphor Icons (MIT licence, phosphoricons.com), trimmed to the icons Ayah Looper uses and served from this site. */
 @font-face {
   font-family: "Phosphor";
-  src: url("Phosphor.woff2") format("woff2");
+  src: url("Phosphor.woff2?v=27") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -82,7 +82,7 @@
 .ph.ph-x:before { content: "\e4f6"; }
 @font-face {
   font-family: "Phosphor-Fill";
-  src: url("Phosphor-Fill.woff2") format("woff2");
+  src: url("Phosphor-Fill.woff2?v=27") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -163,7 +163,7 @@
 .ph-fill.ph-x:before { content: "\e4f6"; }
 @font-face {
   font-family: "Phosphor-Bold";
-  src: url("Phosphor-Bold.woff2") format("woff2");
+  src: url("Phosphor-Bold.woff2?v=27") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: block;
