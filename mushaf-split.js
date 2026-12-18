@@ -54,7 +54,7 @@
   async function loadWords(surah) {
     const words = [];
     for (let page = 1, guard = 0; page && guard < 20; guard++) {
-      const data = await getJSON(`${API}/verses/by_chapter/${surah}?words=true&word_fields=line_number,page_number&per_page=50&page=${page}`);
+      const data = await getJSON(`${API}/verses/by_chapter/${surah}?words=true&word_fields=line_number,page_number&mushaf=1&per_page=50&page=${page}`);
       (data.verses || []).forEach(v => {
         const n = int(v.verse_number) || +(String(v.verse_key || '').split(':')[1]);
         (v.words || []).forEach(w => {

@@ -194,6 +194,8 @@
     if (!p) { try { p = await pageOf(s, a); } catch (e) { return; } }
     if (p && !shown().includes(p) && reciting === s + ':' + a) go(p, { keepPop: true });
   }
+  audio.addEventListener('play', () => document.body.classList.add('mu-playing'));
+  audio.addEventListener('pause', () => document.body.classList.remove('mu-playing'));
   audio.addEventListener('play', () => { busy(false); if (!raf) raf = requestAnimationFrame(tick); paintNow(); });
   audio.addEventListener('pause', () => { busy(false); paintNow(); });
   audio.addEventListener('ended', () => {
@@ -255,16 +257,18 @@
     });
     spread.addEventListener('pointercancel', () => { sx = null; });
 
+    $('muFull').addEventListener('click', () => M.setFocus(!M.inFocus()));
     $('muNext').addEventListener('click', next);
     $('muPrev').addEventListener('click', prev);
     document.addEventListener('keydown', (e) => {
       if (e.target.closest && e.target.closest('input, select, textarea, .modal-overlay.show')) return;
-      if (e.key === 'Escape') { closePop(); return; }
+      if (e.key === 'Escape') { if (!pop.hidden) closePop(); else if (M.inFocus()) M.setFocus(false); return; }
       if (e.key === 'ArrowLeft' || e.key === 'PageDown') { e.preventDefault(); next(); }
       else if (e.key === 'ArrowRight' || e.key === 'PageUp') { e.preventDefault(); prev(); }
     });
     document.addEventListener('click', (e) => { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest('.mu-w')) closePop(); });
     spreadMQ.addEventListener('change', () => go(page));
+    window.addEventListener('resize', () => built.forEach((pg, q) => { if (pg.isConnected && !pg.querySelector('.mu-text.loading')) fit(pg, q); }));
 
     // ayah menu
     $('muPopClose').addEventListener('click', closePop);

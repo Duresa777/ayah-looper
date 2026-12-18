@@ -27,6 +27,7 @@
       <button type="button" class="pm-back" id="pmBack"><i class="ph ph-arrow-left"></i><span data-i18n="pmBack"></span></button>
       <div class="pm-where"><span class="pm-where-ar arabic" id="pmWhereAr"></span><span class="pm-where-meta"><strong id="pmWhereName"></strong><span id="pmWhereMeta"></span></span></div>
       <div class="pm-tools">
+        <button type="button" class="mu-icon" id="pmFull"><i class="ph ph-arrows-out"></i></button>
         <button type="button" class="pm-chip" id="pmHl"><i class="ph ph-highlighter-circle"></i><span id="pmHlText"></span></button>
         <button type="button" class="mu-icon" id="pmTone"><i class="ph ph-moon"></i></button>
       </div>
@@ -141,8 +142,8 @@
       const lines = pg.querySelectorAll('.mu-text .mu-line');
       if (lines.length < 15 || pg.querySelector('.mu-text.loading')) return;
       const wr = wrap.getBoundingClientRect(), pr = pg.getBoundingClientRect();
-      const rw = Math.max(18, Math.min(26, pr.width * 0.045));
-      const x = wrap.classList.contains('side-l') ? pr.left - wr.left + pr.width * 0.012 : pr.right - wr.left - rw - pr.width * 0.012;
+      const rw = Math.max(15, Math.min(24, pr.width * 0.05));
+      const x = wrap.classList.contains('side-l') ? pr.left - wr.left + pr.width * 0.004 : pr.right - wr.left - rw - pr.width * 0.004;
       list.forEach((sl, i) => {
         if (sl.page !== p || !sl.l1 || !sl.l2) return;
         const a = lines[sl.l1 - 1].getBoundingClientRect(), b = lines[sl.l2 - 1].getBoundingClientRect();
@@ -328,6 +329,7 @@
     document.body.classList.add('pm-open');
     window.AL_I18N.apply();
     paintMode(); paintNote(); fillRepeat(); placeOrb();
+    $('pmFull').setAttribute('aria-label', t('muFull'));
     loadChapters().catch(() => {}).then(async () => { go(await startPage()); tick(true); kick(); });
     if (tmState === 'none') loadTimings();
     window.scrollTo(0, 0);
@@ -336,16 +338,22 @@
   function close() {
     view.hidden = true; orb.hidden = true; $('pmPanel').hidden = true; $('pmInfo').setAttribute('aria-expanded', 'false');
     document.body.classList.remove('pm-open');
+    if (M.inFocus()) M.setFocus(false);
     openBtn.focus({ preventScroll: true });
   }
 
   // ---------------------------------------------------------------- wiring
   openBtn.addEventListener('click', open);
   $('pmBack').addEventListener('click', close);
+  $('pmFull').addEventListener('click', () => M.setFocus(!M.inFocus()));
   $('pmNext').addEventListener('click', () => go(shown()[0] + step()));
   $('pmPrev').addEventListener('click', () => go(shown()[0] - step()));
   spreadMQ.addEventListener('change', () => { if (!view.hidden) go(page); });
-  window.addEventListener('resize', () => { if (!view.hidden) ribbons(); });
+  window.addEventListener('resize', () => {
+    if (view.hidden) return;
+    $('pmSpread').querySelectorAll('.mu-page').forEach(pg => { if (!pg.querySelector('.mu-text.loading')) fit(pg, +pg.dataset.page); });
+    ribbons();
+  });
   $('pmHl').addEventListener('click', () => { mode = { word: 'ayah', ayah: 'off', off: 'word' }[mode]; store.set('ayah_hl_mode', mode); paintMode(); });
   const tone = () => {
     const night = store.get('ayah_mushaf_tone') === 'night';
@@ -410,7 +418,7 @@
   document.addEventListener('keydown', (e) => {
     if (view.hidden) return;
     if (e.target.closest && e.target.closest('input, select, textarea')) return;
-    if (e.key === 'Escape') { if (!$('pmPanel').hidden) { $('pmPanel').hidden = true; $('pmInfo').setAttribute('aria-expanded', 'false'); } else close(); }
+    if (e.key === 'Escape') { if (M.inFocus() && $('pmPanel').hidden) { M.setFocus(false); return; } if (!$('pmPanel').hidden) { $('pmPanel').hidden = true; $('pmInfo').setAttribute('aria-expanded', 'false'); } else close(); }
     else if (e.key === 'PageDown') { e.preventDefault(); go(shown()[0] + step()); }
     else if (e.key === 'PageUp') { e.preventDefault(); go(shown()[0] - step()); }
   }, true);

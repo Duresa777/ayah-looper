@@ -1,7 +1,7 @@
 /* Phosphor Icons (MIT licence, phosphoricons.com), trimmed to the icons Ayah Looper uses and served from this site. */
 @font-face {
   font-family: "Phosphor";
-  src: url("Phosphor.woff2?v=31") format("woff2");
+  src: url("Phosphor.woff2?v=32") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -35,7 +35,9 @@
 .ph.ph-arrow-down:before { content: "\e03e"; }
 .ph.ph-arrow-left:before { content: "\e058"; }
 .ph.ph-arrow-up:before { content: "\e08e"; }
+.ph.ph-arrows-in:before { content: "\e09a"; }
 .ph.ph-arrows-in-line-horizontal:before { content: "\e530"; }
+.ph.ph-arrows-out:before { content: "\e0a2"; }
 .ph.ph-arrows-out-line-horizontal:before { content: "\e534"; }
 .ph.ph-book-open-text:before { content: "\e8f2"; }
 .ph.ph-bookmark-simple:before { content: "\e0ea"; }
@@ -87,7 +89,7 @@
 .ph.ph-x:before { content: "\e4f6"; }
 @font-face {
   font-family: "Phosphor-Fill";
-  src: url("Phosphor-Fill.woff2?v=31") format("woff2");
+  src: url("Phosphor-Fill.woff2?v=32") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -121,7 +123,9 @@
 .ph-fill.ph-arrow-down:before { content: "\e03e"; }
 .ph-fill.ph-arrow-left:before { content: "\e058"; }
 .ph-fill.ph-arrow-up:before { content: "\e08e"; }
+.ph-fill.ph-arrows-in:before { content: "\e09a"; }
 .ph-fill.ph-arrows-in-line-horizontal:before { content: "\e530"; }
+.ph-fill.ph-arrows-out:before { content: "\e0a2"; }
 .ph-fill.ph-arrows-out-line-horizontal:before { content: "\e534"; }
 .ph-fill.ph-book-open-text:before { content: "\e8f2"; }
 .ph-fill.ph-bookmark-simple:before { content: "\e0ea"; }
@@ -173,7 +177,7 @@
 .ph-fill.ph-x:before { content: "\e4f6"; }
 @font-face {
   font-family: "Phosphor-Bold";
-  src: url("Phosphor-Bold.woff2?v=31") format("woff2");
+  src: url("Phosphor-Bold.woff2?v=32") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -207,7 +211,9 @@
 .ph-bold.ph-arrow-down:before { content: "\e03e"; }
 .ph-bold.ph-arrow-left:before { content: "\e058"; }
 .ph-bold.ph-arrow-up:before { content: "\e08e"; }
+.ph-bold.ph-arrows-in:before { content: "\e09a"; }
 .ph-bold.ph-arrows-in-line-horizontal:before { content: "\e530"; }
+.ph-bold.ph-arrows-out:before { content: "\e0a2"; }
 .ph-bold.ph-arrows-out-line-horizontal:before { content: "\e534"; }
 .ph-bold.ph-book-open-text:before { content: "\e8f2"; }
 .ph-bold.ph-bookmark-simple:before { content: "\e0ea"; }

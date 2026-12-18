@@ -6,7 +6,14 @@
 (() => {
   const t = (k, v) => window.AL_I18N.t(k, v);
   const API = 'https://api.quran.com/api/v4';
-  const FONT = (p) => `https://static.qurancdn.com/fonts/quran/hafs/v1/woff2/p${p}.woff2`;
+  // The 1421 H Madinah print (King Fahd Complex "V2" page fonts). Its line layout is Quran.com's mushaf 1,
+  // and "Split into Mushaf pages" uses the same layout, so the parts you loop match the lines you read.
+  const FONT = (p) => `https://static.qurancdn.com/fonts/quran/hafs/v2/woff2/p${p}.woff2`;
+  const LAYOUT = 'mushaf=1';
+  const JUZ_AR = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر',
+    'الحادي عشر', 'الثاني عشر', 'الثالث عشر', 'الرابع عشر', 'الخامس عشر', 'السادس عشر', 'السابع عشر', 'الثامن عشر', 'التاسع عشر', 'العشرون',
+    'الحادي والعشرون', 'الثاني والعشرون', 'الثالث والعشرون', 'الرابع والعشرون', 'الخامس والعشرون', 'السادس والعشرون', 'السابع والعشرون',
+    'الثامن والعشرون', 'التاسع والعشرون', 'الثلاثون'];
   const LAST = 604;
   // first page of each juz in the Madinah print
   const JUZ = [1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 201, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582];
@@ -50,7 +57,7 @@
   function loadPage(p) {
     if (!pageData.has(p)) {
       pageData.set(p, (async () => {
-        const d = await getJSON(`${API}/verses/by_page/${p}?words=true&word_fields=code_v1,line_number,position&fields=chapter_id,juz_number&per_page=50`);
+        const d = await getJSON(`${API}/verses/by_page/${p}?words=true&word_fields=code_v2,line_number,position&fields=chapter_id,juz_number&per_page=50&${LAYOUT}`);
         const words = [], verses = [];
         let juz = 0;
         (d.verses || []).forEach(v => {
@@ -61,7 +68,7 @@
           verses.push({ s, a });
           (v.words || []).forEach(w => {
             const line = intIn(w.line_number, 1, 15);
-            const code = typeof w.code_v1 === 'string' ? w.code_v1.slice(0, 8) : '';
+            const code = typeof w.code_v2 === 'string' ? w.code_v2.slice(0, 8) : '';
             if (line && code) words.push({ s, a, line, code, pos: intIn(w.position, 1, 999) || 0, end: w.char_type_name === 'end' });
           });
         });
@@ -91,7 +98,7 @@
   async function pageOf(s, a) {
     const k = s + ':' + a;
     if (ayahPage.has(k)) return ayahPage.get(k);
-    const d = await getJSON(`${API}/verses/by_key/${s}:${a}?fields=page_number`);
+    const d = await getJSON(`${API}/verses/by_key/${s}:${a}?fields=page_number&${LAYOUT}`);
     const p = intIn(d && d.verse && d.verse.page_number, 1, LAST);
     if (p) ayahPage.set(k, p);
     return p;
@@ -99,17 +106,59 @@
 
   // ---------------------------------------------------------------- drawing a page
   const built = new Map();                  // page → element (kept, so turning back is instant)
-  function corner(pos) { const c = el('i', 'mu-corner ' + pos); c.innerHTML = STAR; return c; }
+
+  // ---- ornaments (drawn for Ayah Looper: a green floral band for surah titles, a cartouche for page numbers)
+  function rosette(cx, cy, r) {
+    let g = `<circle cx="${cx}" cy="${cy}" r="${r * 1.12}" class="o-ring"/>`;
+    for (let i = 0; i < 8; i++) {
+      const a = i * 45, cls = i % 2 ? 'o-pet2' : 'o-pet1';
+      g += `<ellipse cx="${cx}" cy="${cy - r * 0.5}" rx="${r * 0.24}" ry="${r * 0.46}" class="${cls}" transform="rotate(${a} ${cx} ${cy})"/>`;
+    }
+    return g + `<circle cx="${cx}" cy="${cy}" r="${r * 0.2}" class="o-eye"/>`;
+  }
+  function vines(x0, x1) {
+    // a flowing double scroll: one stem waving through the field, curling into tendrils, with leaves and rose buds
+    const P = 92, n = Math.max(1, Math.round((x1 - x0) / P)), w = (x1 - x0) / n;
+    let stem = `M${x0},55`, stem2 = `M${x0},55`, deco = '';
+    for (let i = 0; i < n; i++) {
+      const x = x0 + i * w, m = x + w / 2, e = x + w, up = i % 2 === 0;
+      const y1 = up ? 26 : 84, y2 = up ? 84 : 26;
+      stem += ` C${x + w * 0.18},${y1} ${m - w * 0.18},${y1} ${m},55 S${e - w * 0.18},${y2} ${e},55`;
+      stem2 += ` C${x + w * 0.18},${y2} ${m - w * 0.18},${y2} ${m},55 S${e - w * 0.18},${y1} ${e},55`;
+      deco += `<circle cx="${x}" cy="55" r="3.2" class="o-eye"/>`;
+      // tendrils curling off the crests
+      const cx = x + w * 0.25, cy = up ? 34 : 76, dir = up ? 1 : -1;
+      deco += `<path d="M${cx},${cy} c${w * 0.08},${-14 * dir} ${w * 0.26},${-10 * dir} ${w * 0.22},${4 * dir} c${-w * 0.03},${8 * dir} ${-w * 0.13},${7 * dir} ${-w * 0.11},${-1 * dir}" class="o-curl"/>`;
+      const dx = m + w * 0.25, dy = up ? 76 : 34;
+      deco += `<path d="M${dx},${dy} c${w * 0.08},${14 * dir} ${w * 0.26},${10 * dir} ${w * 0.22},${-4 * dir} c${-w * 0.03},${-8 * dir} ${-w * 0.13},${-7 * dir} ${-w * 0.11},${dir}" class="o-curl"/>`;
+      // a leaf and a bud on the stem
+      deco += `<ellipse cx="${m}" cy="55" rx="5.5" ry="11" class="o-bud" transform="rotate(${up ? 35 : -35} ${m} 55)"/>`;
+      deco += `<ellipse cx="${x + w * 0.5}" cy="${up ? 24 : 86}" rx="9" ry="4" class="o-leaf"/>`;
+    }
+    return `<path d="${stem2}" class="o-vine2"/><path d="${stem}" class="o-vine"/>${deco}`;
+  }
+  const BAND = `<svg class="mu-band-art" viewBox="0 0 1000 110" aria-hidden="true">
+    <rect x="2" y="2" width="996" height="106" class="o-edge"/><rect x="10" y="10" width="980" height="90" class="o-field"/><rect x="15" y="15" width="970" height="80" class="o-inner"/>
+    ${vines(16, 318)}${vines(682, 984)}${rosette(180, 55, 30)}${rosette(820, 55, 30)}
+    <circle cx="318" cy="55" r="6" class="o-eye"/><circle cx="682" cy="55" r="6" class="o-eye"/>
+    <path d="M318,55 C342,55 352,14 396,14 L604,14 C648,14 658,55 682,55 C658,55 648,96 604,96 L396,96 C352,96 342,55 318,55Z" class="o-cart"/>
+    <path d="M332,55 C352,55 362,21 398,21 L602,21 C638,21 648,55 668,55 C648,55 638,89 602,89 L398,89 C362,89 352,55 332,55Z" class="o-cart-in"/>
+  </svg>`;
+  const NUMBOX = `<svg class="mu-num-art" viewBox="0 0 260 64" aria-hidden="true">
+    ${rosette(34, 32, 18)}<rect x="56" y="10" width="196" height="44" rx="16" class="o-cart"/><rect x="62" y="15" width="184" height="34" rx="12" class="o-cart-in"/>
+  </svg>`;
 
   function buildPage(p) {
     if (built.has(p)) return built.get(p);
     const page = el('section', 'mu-page' + (p <= 2 ? ' opening' : ''));
     page.dataset.page = p;
     page.setAttribute('aria-label', t('muPage', { n: p }));
-    page.append(corner('tl'), corner('tr'), corner('bl'), corner('br'));
     const head = el('div', 'mu-runhead');
     const text = el('div', 'mu-text loading');
-    const foot = el('div', 'mu-foot'); foot.append(el('span', 'mu-num', arNum(p)));
+    // the page number sits on the outer corner: right on odd pages, left on even ones, as printed
+    const foot = el('div', 'mu-foot ' + (p % 2 ? 'odd' : 'even'));
+    const num = el('span', 'mu-num'); num.innerHTML = NUMBOX; num.append(el('b', null, arNum(p)));
+    foot.append(num);
     const state = el('div', 'mu-state'); state.innerHTML = '<div class="mu-state-in"><span class="mu-spin"></span></div>';
     page.append(head, text, foot, state);
     built.set(p, page);
@@ -141,11 +190,11 @@
 
   function draw(page, data, bas) {
     const p = data.p;
-    // running head: surah on the right, juz on the left, as printed
+    // running head: the juz on the right, every surah on the page on the left
     const head = page.querySelector('.mu-runhead');
     head.textContent = '';
-    const firstS = data.words[0].s;
-    head.append(el('span', null, chapter(firstS).ar ? 'سورة ' + chapter(firstS).ar : ''), el('span', null, data.juz ? 'الجزء ' + arNum(data.juz) : ''));
+    const surahs = [...new Set(data.words.map(w => w.s))];
+    head.append(el('span', 'rh-juz', data.juz ? 'الجزء ' + JUZ_AR[data.juz - 1] : ''), el('span', 'rh-surahs', surahs.map(x => chapter(x).ar).filter(Boolean).join('   ')));
 
     const text = page.querySelector('.mu-text');
     text.textContent = '';
@@ -169,9 +218,8 @@
       const line = el('div', 'mu-line');
       if (sp && sp.head) {
         const h = el('div', 'mu-head');
-        const l = el('i', 'mu-hstar'); l.innerHTML = STAR;
-        const r = el('i', 'mu-hstar'); r.innerHTML = STAR;
-        h.append(l, el('span', null, 'سُورَةُ ' + chapter(sp.head).ar), r);
+        h.innerHTML = BAND;
+        h.append(el('span', null, 'سُورَةُ ' + chapter(sp.head).ar));
         line.append(h);
       } else if (sp && sp.basmala) {
         const b = el('div', 'mu-basmala');
@@ -200,6 +248,7 @@
   const sizes = new Map();
   function fit(page, p) {
     const text = page.querySelector('.mu-text');
+    // natural widths at 100px, measured once per page; the size then follows this page's real margins
     if (!sizes.has(p)) {
       text.classList.add('measure');
       let max = 0;
@@ -211,20 +260,44 @@
       });
       let bw = 0; text.querySelectorAll('.mu-basmala span').forEach(s => { bw += s.getBoundingClientRect().width; });
       text.classList.remove('measure');
-      const inner = 88.8;                                  // text width as % of the page (padding 5.6% each side)
       if (!max) return;                                    // not on screen yet: sized when it is shown
-      const size = p <= 2 ? Math.min(inner * 100 / max * 0.8, 12) : Math.min(inner * 100 / max * 0.985, 6.2);
-      sizes.set(p, { size, bas: bw ? Math.min(inner * 0.6 * 100 / bw, size * 1.7) : size });
+      sizes.set(p, { max, bw });
     }
-    const z = sizes.get(p);
-    text.style.fontSize = z.size + 'cqw';
-    page.querySelectorAll('.mu-basmala').forEach(b => { b.style.fontFamily = '"qcf1"'; b.style.fontSize = z.bas + 'cqw'; });
+    const z = sizes.get(p), pw = page.clientWidth;
+    if (!pw) return;
+    const cs = getComputedStyle(page);
+    const inner = (pw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / pw * 100;   // text width, % of the page
+    const size = p <= 2 ? Math.min(inner * 100 / z.max * 0.8, 12) : Math.min(inner * 100 / z.max * 0.985, 6.2);
+    const bas = z.bw ? Math.min(inner * 0.6 * 100 / z.bw, size * 1.7) : size;
+    text.style.fontSize = size + 'cqw';
+    page.querySelectorAll('.mu-basmala').forEach(b => { b.style.fontFamily = '"qcf1"'; b.style.fontSize = bas + 'cqw'; });
   }
 
+  // ---- full screen: the page takes the whole screen (and the browser's real full screen where it has one)
+  let exitBtn = null;
+  function setFocus(on) {
+    document.body.classList.toggle('mu-focus', on);
+    if (on && !exitBtn) {
+      exitBtn = el('button', 'mu-exitfs'); exitBtn.type = 'button';
+      exitBtn.innerHTML = '<i class="ph ph-arrows-in"></i>';
+      exitBtn.addEventListener('click', () => setFocus(false));
+      document.body.append(exitBtn);
+    }
+    if (exitBtn) exitBtn.setAttribute('aria-label', t('muExitFull'));
+    const fs = document.fullscreenElement;
+    try {
+      if (on && !fs && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+      if (!on && fs && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    } catch (e) {}
+    window.dispatchEvent(new Event('resize'));
+  }
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('mu-focus')) setFocus(false); });
+  const inFocus = () => document.body.classList.contains('mu-focus');
+
   const M = {
-    API, LAST, JUZ, THIRDS, STAR, arNum, store, intIn, el, getJSON, t,
+    API, LAST, JUZ, JUZ_AR, LAYOUT, THIRDS, STAR, arNum, store, intIn, el, getJSON, t,
     chapter, sname, mainSurah, loadChapters, loadPage, loadFont, loadBasmala, pageOf,
-    buildPage, fit, built, pageData, ayahPage, onPageReady: null
+    buildPage, fit, built, pageData, ayahPage, onPageReady: null, setFocus, inFocus
   };
   window.AL_MUSHAF = M;
 })();
