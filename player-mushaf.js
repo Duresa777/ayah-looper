@@ -116,7 +116,7 @@
     $('pmPrev').disabled = want[0] <= 1;
     $('pmNext').disabled = want[want.length - 1] >= 604;
     paintWhere();
-    [want[want.length - 1] + 1, want[0] - 1].forEach(n => { if (n >= 1 && n <= 604) { loadPage(n).catch(() => {}); loadFont(n).catch(() => {}); } });
+    (window.AL_PERF && window.AL_PERF.lite ? [want[want.length - 1] + 1] : [want[want.length - 1] + 1, want[0] - 1]).forEach(n => { if (n >= 1 && n <= 604) { loadPage(n).catch(() => {}); loadFont(n).catch(() => {}); } });
   }
   const step = () => (spreadMQ.matches ? 2 : 1);
   async function paintWhere() {
@@ -249,6 +249,8 @@
     if (sl.a1) return sl.a1 === sl.a2 || !sl.a2 ? t('pmAyah', { a: sl.a1 }) : t('pmAyahs', { a: sl.a1, b: sl.a2 });
     return t('pmCut', { n: sl.id });
   }
+  let lastOrbState = '';
+  const setText = (id, v) => { const n = $(id); if (n.textContent !== v) n.textContent = v; };
   function paintOrb() {
     if (orb.hidden) return;
     const lp = L(); if (!lp) return;
@@ -266,18 +268,22 @@
       title = v ? t('muAyahOf', { surah: sname(rec.n), a: v.n }) : sname(rec.n);
       sub = t('pmNotLooping');
     }
-    $('pmTitle').textContent = title;
-    $('pmSub').textContent = sub;
+    setText('pmTitle', title);
+    setText('pmSub', sub);
     // ring: how far through this repeat (or the recitation, when not looping)
     const a = act ? act.start : 0, b = act ? act.end : (video.duration || 1);
     const prog = Math.max(0, Math.min(1, (video.currentTime - a) / Math.max(0.01, b - a)));
     $('pmRing').style.strokeDashoffset = String(100 - prog * 100);
-    $('pmPlayIcon').className = video.paused ? 'ph-fill ph-play' : 'ph-fill ph-pause';
-    $('pmPlay').setAttribute('aria-label', t(video.paused ? 'muPlay' : 'muPause'));
-    $('pmPrevPart').disabled = !lp.canPrev();
-    $('pmNextPart').disabled = !lp.canNext();
-    orb.classList.toggle('is-looping', looping);
-    paintPanel();
+    const state = [video.paused, lp.canPrev(), lp.canNext(), looping].join();
+    if (state !== lastOrbState) {
+      lastOrbState = state;
+      $('pmPlayIcon').className = video.paused ? 'ph-fill ph-play' : 'ph-fill ph-pause';
+      $('pmPlay').setAttribute('aria-label', t(video.paused ? 'muPlay' : 'muPause'));
+      $('pmPrevPart').disabled = !lp.canPrev();
+      $('pmNextPart').disabled = !lp.canNext();
+      orb.classList.toggle('is-looping', looping);
+      paintPanel();
+    }
   }
   function paintPanel() {
     const lp = L(); if (!lp || $('pmPanel').hidden) return;
@@ -395,7 +401,7 @@
   $('pmPrevPart').addEventListener('click', () => L().prev());
   $('pmNextPart').addEventListener('click', () => L().next());
   $('pmInfo').addEventListener('click', () => {
-    const p = $('pmPanel'); p.hidden = !p.hidden;
+    const p = $('pmPanel'); p.hidden = !p.hidden; lastOrbState = '';
     $('pmInfo').setAttribute('aria-expanded', String(!p.hidden));
     paintPanel();
   });
@@ -422,7 +428,7 @@
     else if (e.key === 'PageDown') { e.preventDefault(); go(shown()[0] + step()); }
     else if (e.key === 'PageUp') { e.preventDefault(); go(shown()[0] - step()); }
   }, true);
-  window.addEventListener('ayah:lang', () => { if (!view.hidden) { paintMode(); paintNote(); fillRepeat(); paintWhere(); paintOrb(); tone(); ribbons(); } });
+  window.addEventListener('ayah:lang', () => { lastOrbState = ''; if (!view.hidden) { paintMode(); paintNote(); fillRepeat(); paintWhere(); paintOrb(); tone(); ribbons(); } });
 
   // a little later: timings in the background, so the first open is instant
   setTimeout(() => { if (tmState === 'none') loadTimings(); }, 1500);

@@ -1,9 +1,9 @@
 // Ayah Looper service worker
 // Pages and code: network first, so updates reach people right away.
 // Fonts, icons and images: cache first, for speed. Everything works offline once visited.
-const VERSION = 'ayah-looper-v20-2026-12';
-const CORE = ['/', '/index.html', '/library.html', '/faq.html', '/app.js', '/i18n.js', '/saved.js', '/mushaf-split.js', '/whatsnew.js', '/mushaf.html', '/mushaf.js', '/mushaf.css', '/mushaf-core.js', '/player-mushaf.js', '/theme.js', '/player.js', '/library.js', '/faq.js', '/styles.css',
-              '/icons/icons.css', '/icons/Phosphor.woff2?v=32', '/icons/Phosphor-Fill.woff2?v=32', '/icons/Phosphor-Bold.woff2?v=32', '/favicon.png', '/favicon-96.png', '/favicon.ico', '/crest-128.png', '/crest-256.png', '/icon-192.png', '/icon-512.png', '/manifest.json'];
+const VERSION = 'ayah-looper-v21-2026-12';
+const CORE = ['/', '/index.html', '/library.html', '/faq.html', '/app.js', '/i18n.js', '/saved.js', '/mushaf-split.js', '/whatsnew.js', '/mushaf.html', '/mushaf.js', '/mushaf.css', '/mushaf-core.js', '/player-mushaf.js', '/perf.js', '/guide.js', '/theme.js', '/player.js', '/library.js', '/faq.js', '/styles.css',
+              '/icons/icons.css', '/icons/Phosphor.woff2?v=33', '/icons/Phosphor-Fill.woff2?v=33', '/icons/Phosphor-Bold.woff2?v=33', '/favicon.png', '/favicon-96.png', '/favicon.ico', '/crest-128.png', '/crest-256.png', '/icon-192.png', '/icon-512.png', '/manifest.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

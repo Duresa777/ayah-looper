@@ -69,11 +69,12 @@
     <link rel="apple-touch-icon" href="icon-192.png">
     <link rel="manifest" href="manifest.json">
     <script src="theme.js?v=25"></script>
+    <script src="perf.js?v=1"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=29">
-    <link rel="stylesheet" href="icons/icons.css?v=32">
+    <link rel="stylesheet" href="styles.css?v=30">
+    <link rel="stylesheet" href="icons/icons.css?v=33">
     <link rel="stylesheet" href="mushaf.css?v=4">
 
     <style>
@@ -586,8 +587,16 @@ video { display: block; width: 100%; max-height: 62vh; background: #000; object-
                 <button class="theme-swatch" data-set-theme="nord" style="background:#88c0d0" title="Nord" aria-label="Nord theme"></button>
                 <button class="theme-swatch" data-set-theme="matcha" style="background:#b8c79a" title="Matcha" aria-label="Matcha theme"></button>
             </div>
+            <p class="settings-group-title" data-i18n="perfTitle">Performance</p>
+            <div class="perf-seg" id="perfSeg" role="radiogroup" data-i18n-aria="perfTitle">
+                <button type="button" role="radio" data-perf="auto" data-i18n="perfAuto">Automatic</button>
+                <button type="button" role="radio" data-perf="full" data-i18n="perfFull">All effects</button>
+                <button type="button" role="radio" data-perf="lite" data-i18n="perfLite">Light</button>
+            </div>
+            <p class="perf-hint" id="perfHint"></p>
             <p class="settings-group-title" data-i18n="moreTitle">More</p>
             <div style="display:grid; gap:8px;">
+                <button id="guideBtn" class="settings-list-btn guide-btn"><i class="ph-fill ph-play-circle"></i> <span data-i18n="gdOpen">How to use Ayah Looper</span></button>
                 <button id="pipBtn" class="settings-list-btn" style="display:none"><i class="ph ph-picture-in-picture"></i> <span data-i18n="pip">Mini player</span></button>
                 <button id="shortcutsBtn" class="settings-list-btn"><i class="ph ph-keyboard"></i> <span data-i18n="shortcuts">Keyboard shortcuts</span></button>
                 <a href="faq.html" id="faqBtn" class="settings-list-btn"><i class="ph ph-question"></i> <span data-i18n="faq">Help &amp; FAQ</span></a>
@@ -709,13 +718,14 @@ video { display: block; width: 100%; max-height: 62vh; background: #000; object-
         </div>
     </div>
 
-    <script src="i18n.js?v=34"></script>
+    <script src="i18n.js?v=35"></script>
     <script src="whatsnew.js?v=3"></script>
     <script src="saved.js?v=27"></script>
     <script src="mushaf-split.js?v=30"></script>
     <script src="player.js?v=29"></script>
     <script src="mushaf-core.js?v=4"></script>
-    <script src="player-mushaf.js?v=3"></script>
+    <script src="player-mushaf.js?v=6"></script>
+    <script src="guide.js?v=1"></script>
 
     <script type="module" src="app.js?v=31"></script>
 </body>

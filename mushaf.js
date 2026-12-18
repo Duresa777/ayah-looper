@@ -43,7 +43,8 @@
     paintWhere();
     if (!(opts && opts.keepPop)) closePop();
     // fetch the neighbours quietly so the next turn is instant
-    [want[want.length - 1] + 1, want[want.length - 1] + 2, want[0] - 1].forEach(n => {
+    const ahead = window.AL_PERF && window.AL_PERF.lite ? [want[want.length - 1] + 1] : [want[want.length - 1] + 1, want[want.length - 1] + 2, want[0] - 1];
+    ahead.forEach(n => {
       if (n >= 1 && n <= LAST) { loadPage(n).catch(() => {}); loadFont(n).catch(() => {}); }
     });
   }

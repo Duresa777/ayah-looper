@@ -1,7 +1,7 @@
 /* Phosphor Icons (MIT licence, phosphoricons.com), trimmed to the icons Ayah Looper uses and served from this site. */
 @font-face {
   font-family: "Phosphor";
-  src: url("Phosphor.woff2?v=32") format("woff2");
+  src: url("Phosphor.woff2?v=33") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -69,6 +69,7 @@
 .ph.ph-pencil-simple:before { content: "\e3b4"; }
 .ph.ph-picture-in-picture:before { content: "\e64c"; }
 .ph.ph-play:before { content: "\e3d0"; }
+.ph.ph-play-circle:before { content: "\e3d2"; }
 .ph.ph-plus:before { content: "\e3d4"; }
 .ph.ph-question:before { content: "\e3e8"; }
 .ph.ph-repeat:before { content: "\e3f6"; }
@@ -89,7 +90,7 @@
 .ph.ph-x:before { content: "\e4f6"; }
 @font-face {
   font-family: "Phosphor-Fill";
-  src: url("Phosphor-Fill.woff2?v=32") format("woff2");
+  src: url("Phosphor-Fill.woff2?v=33") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -157,6 +158,7 @@
 .ph-fill.ph-pencil-simple:before { content: "\e3b4"; }
 .ph-fill.ph-picture-in-picture:before { content: "\e64c"; }
 .ph-fill.ph-play:before { content: "\e3d0"; }
+.ph-fill.ph-play-circle:before { content: "\e3d2"; }
 .ph-fill.ph-plus:before { content: "\e3d4"; }
 .ph-fill.ph-question:before { content: "\e3e8"; }
 .ph-fill.ph-repeat:before { content: "\e3f6"; }
@@ -177,7 +179,7 @@
 .ph-fill.ph-x:before { content: "\e4f6"; }
 @font-face {
   font-family: "Phosphor-Bold";
-  src: url("Phosphor-Bold.woff2?v=32") format("woff2");
+  src: url("Phosphor-Bold.woff2?v=33") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -245,6 +247,7 @@
 .ph-bold.ph-pencil-simple:before { content: "\e3b4"; }
 .ph-bold.ph-picture-in-picture:before { content: "\e64c"; }
 .ph-bold.ph-play:before { content: "\e3d0"; }
+.ph-bold.ph-play-circle:before { content: "\e3d2"; }
 .ph-bold.ph-plus:before { content: "\e3d4"; }
 .ph-bold.ph-question:before { content: "\e3e8"; }
 .ph-bold.ph-repeat:before { content: "\e3f6"; }
