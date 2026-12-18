@@ -55,15 +55,17 @@ body.pm-open .video-wrapper, body.pm-open #seoWidget { display: none; }
 .mu-hint { display: none; }
 
 /* ---------- full screen (focus) ---------- */
-.mu-exitfs { position: fixed; z-index: 95; top: calc(10px + env(safe-area-inset-top)); inset-inline-end: 10px; width: 40px; height: 40px; border-radius: 50%;
-  border: 0; background: rgba(20,16,12,.42); color: #fff; display: none; place-items: center; font-size: 1.1rem; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.mu-exitfs { position: fixed; z-index: 95; bottom: calc(8px + env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; width: 36px; height: 36px; border-radius: 50%;
+  border: 0; background: rgba(20,16,12,.32); color: #fff; display: none; place-items: center; font-size: 1.1rem; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 body.mu-focus .mu-exitfs { display: grid; }
 body.mu-focus .mu-bar, body.mu-focus .pm-bar, body.mu-focus .pm-note { display: none; }
 body.mu-focus .mushaf-main { inset-inline: 0; top: 0; padding: 0 0 0; z-index: 60; }
-body.mu-focus .pm-view { padding: 0; }
+body.mu-focus .pm-view { padding: 0 0 calc(78px + env(safe-area-inset-bottom)); }
+body.mu-focus .mu-page { padding-top: calc(4.5% + env(safe-area-inset-top)); }
 body.mu-focus .app-sidebar { display: none; }
 body.mu-focus:not(.mu-playing) .mu-player { display: none; }
 body.mu-focus.mu-playing .mushaf-main { padding-bottom: 84px; }
+body.mu-focus.mu-playing .mu-exitfs, body.pm-open.mu-focus .mu-exitfs { bottom: auto; top: calc(8px + env(safe-area-inset-top)); left: 50%; }
 
 /* ---------- stage and spread ---------- */
 .mu-stage, .pm-stage { position: relative; flex: 1; min-height: 0; display: flex; justify-content: center; align-items: stretch; }
@@ -77,7 +79,7 @@ body.mu-focus.mu-playing .mushaf-main { padding-bottom: 84px; }
 
 /* ---------- a page: frameless cream paper, as large as the screen allows ---------- */
 .mu-page { position: relative; height: 100%; aspect-ratio: .56; max-width: 100%; min-width: 0; container-type: inline-size;
-  display: grid; grid-template-rows: auto 1fr auto; padding: 3.4% 4% 2.4%; background: var(--paper); color: var(--ink);
+  display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); padding: 3.4% 4% 2.4%; background: var(--paper); color: var(--ink);
   border-radius: 6px; box-shadow: 0 24px 60px -28px rgba(0,0,0,.7); }
 .mu-spread.two .mu-page, .pm-spread.two .mu-page { max-width: 50%; }
 .pm-spread.two .pm-pagewrap { max-width: 50%; }
@@ -86,10 +88,11 @@ body.mu-focus.mu-playing .mushaf-main { padding-bottom: 84px; }
 .mu-spread.two .mu-page:last-child, .pm-spread.two .side-l .mu-page { border-radius: 8px 2px 2px 8px; box-shadow: inset -22px 0 26px -22px rgba(0,0,0,.16), 0 24px 60px -28px rgba(0,0,0,.7); }
 
 .mu-runhead { display: flex; justify-content: space-between; align-items: baseline; gap: 4cqw; direction: rtl; padding: 0 .5% 2.2cqw;
-  font: 400 3.6cqw/1.2 "Amiri", var(--font-arabic); color: var(--ink); }
+  font: 400 4.3cqw/1.2 "Amiri", var(--font-arabic); color: var(--ink); }
 .mu-runhead .rh-surahs { white-space: pre; text-align: left; }
-.mu-text { position: relative; min-height: 0; display: grid; grid-template-rows: repeat(15, 1fr); direction: rtl; }
-.mu-line { display: flex; justify-content: space-between; align-items: center; white-space: nowrap; line-height: 1; min-height: 0; }
+.mu-text { position: relative; min-height: 0; min-width: 0; display: grid; grid-template-rows: repeat(15, 1fr); direction: rtl; }
+.mu-line { display: flex; justify-content: space-between; align-items: center; white-space: nowrap; line-height: 1; min-height: 0; min-width: 0; }
+.mu-line.short { justify-content: center; gap: .28em; }
 .mu-page.opening .mu-text { grid-template-rows: none; align-content: center; gap: 2.4cqw; }
 .mu-page.opening .mu-line { justify-content: center; gap: .3em; min-height: 1.9em; }
 .mu-foot { display: flex; padding-top: 1.6cqw; }
@@ -115,7 +118,7 @@ body.mu-focus.mu-playing .mushaf-main { padding-bottom: 84px; }
 .mu-head { position: relative; height: 94%; aspect-ratio: 1000 / 110; max-width: 100%; margin: 0 auto; }
 .mu-line:has(.mu-head) { justify-content: center; }
 .mu-band-art { width: 100%; height: 100%; display: block; }
-.mu-head span { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: .1em; font: 700 4.6cqw/1 "Amiri", var(--font-arabic); color: var(--ink); }
+.mu-head span { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: .1em; font: 700 5cqw/1 "Amiri", var(--font-arabic); color: var(--ink); }
 .mu-page.opening .mu-head { height: 10.5cqw; width: 100%; margin-bottom: 2cqw; }
 .o-edge { fill: var(--band-pale); stroke: var(--band-dark); stroke-width: 3; }
 .o-field { fill: var(--band); stroke: var(--band-dark); stroke-width: 1.5; }

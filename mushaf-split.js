@@ -3,7 +3,7 @@
    Data: Quran.com public API (api.quran.com/api/v4)
      - chapter_recitations/{reciter}/{surah}?segments=true
          → the recording's address + every ayah's start/end, and every word's start/end
-     - verses/by_chapter/{surah}?words=true&word_fields=line_number,page_number
+     - verses/by_chapter/{surah}?words=true&word_fields=line_number,v2_page&mushaf=1 (the 1421 print's lines and pages)
          → the page and line of every word in the standard 15-line Mushaf
    From those two, each page is cut into thirds (lines 1–5, 6–10, 11–15),
    or the surah is cut once per ayah. Times only fit Quran.com's own recording,
@@ -54,12 +54,12 @@
   async function loadWords(surah) {
     const words = [];
     for (let page = 1, guard = 0; page && guard < 20; guard++) {
-      const data = await getJSON(`${API}/verses/by_chapter/${surah}?words=true&word_fields=line_number,page_number&mushaf=1&per_page=50&page=${page}`);
+      const data = await getJSON(`${API}/verses/by_chapter/${surah}?words=true&word_fields=line_number,v2_page&mushaf=1&per_page=50&page=${page}`);
       (data.verses || []).forEach(v => {
         const n = int(v.verse_number) || +(String(v.verse_key || '').split(':')[1]);
         (v.words || []).forEach(w => {
           if (w.char_type_name && w.char_type_name !== 'word') return; // skip the ayah-end marker
-          const pos = int(w.position), pg = int(w.page_number), line = int(w.line_number);
+          const pos = int(w.position), pg = int(w.v2_page), line = int(w.line_number);
           if (n > 0 && pos > 0 && pg > 0 && line >= 1 && line <= 15) words.push({ v: n, pos, page: pg, line });
         });
       });

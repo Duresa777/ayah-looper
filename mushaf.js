@@ -338,7 +338,7 @@
       if (tab.dataset.tab === 'page') { $('muPageInput').value = shown()[0]; $('muPageInput').select(); }
     }));
     $('muSurahSearch').addEventListener('input', fillGo);
-    $('muSurahList').addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (b) { modal.classList.remove('show'); go(chapter(+b.dataset.s).page); } });
+    $('muSurahList').addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (b) { modal.classList.remove('show'); const s = +b.dataset.s; go(chapter(s).page); pageOf(s, 1).then(q => { if (q && q !== chapter(s).page) go(q); }).catch(() => {}); } });
     $('muJuzGrid').addEventListener('click', (e) => { const b = e.target.closest('button[data-p]'); if (b) { modal.classList.remove('show'); go(+b.dataset.p); } });
     $('muPageForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -388,6 +388,7 @@
     if (s) {
       const a = intIn(q.get('ayah'), 1, 286);
       p = chapter(s).page;
+      try { p = (await pageOf(s, 1)) || p; } catch (e) {}
       if (a) { try { p = (await pageOf(s, a)) || p; } catch (e) {} }
     }
     go(p);

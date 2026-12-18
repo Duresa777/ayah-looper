@@ -53,26 +53,44 @@
 
   // the surah a page is "about": the last one that starts on it, otherwise the one it continues
   const mainSurah = (d) => { const st = d.words.filter(w => w.a === 1).map(w => w.s); return st.length ? st[st.length - 1] : d.words[0].s; };
+  // Quran.com picks a page's ayahs by the older print's page boundaries even when asked for the 1421
+  // layout, so fetch the neighbouring pages too and keep exactly the words whose 1421 page is this one.
+  const raw = new Map();
+  function loadRaw(q) {
+    if (!raw.has(q)) raw.set(q, getJSON(`${API}/verses/by_page/${q}?words=true&word_fields=code_v2,line_number,position,v2_page&fields=chapter_id,juz_number&per_page=50&${LAYOUT}`)
+      .catch(e => { raw.delete(q); throw e; }));
+    return raw.get(q);
+  }
   const pageData = new Map();
   function loadPage(p) {
     if (!pageData.has(p)) {
       pageData.set(p, (async () => {
-        const d = await getJSON(`${API}/verses/by_page/${p}?words=true&word_fields=code_v2,line_number,position&fields=chapter_id,juz_number&per_page=50&${LAYOUT}`);
-        const words = [], verses = [];
+        const own = loadRaw(p);
+        const near = [p - 1, p + 1].filter(q => q >= 1 && q <= LAST).map(q => loadRaw(q).catch(() => null));
+        const all = [await own, ...(await Promise.all(near))].filter(Boolean);
+        const seen = new Set(), words = [], vkeys = new Map();
         let juz = 0;
-        (d.verses || []).forEach(v => {
+        all.forEach(d => (d.verses || []).forEach(v => {
           const m = /^(\d{1,3}):(\d{1,3})$/.exec(v && v.verse_key || '');
           if (!m || !intIn(m[1], 1, 114) || !intIn(m[2], 1, 286)) return;
           const s = +m[1], a = +m[2];
-          juz = juz || intIn(v.juz_number, 1, 30) || 0;
-          verses.push({ s, a });
           (v.words || []).forEach(w => {
-            const line = intIn(w.line_number, 1, 15);
+            if (intIn(w.v2_page, 1, LAST) !== p) return;
+            const line = intIn(w.line_number, 1, 15), pos = intIn(w.position, 1, 999) || 0;
             const code = typeof w.code_v2 === 'string' ? w.code_v2.slice(0, 8) : '';
-            if (line && code) words.push({ s, a, line, code, pos: intIn(w.position, 1, 999) || 0, end: w.char_type_name === 'end' });
+            const id = s + ':' + a + ':' + pos;
+            if (!line || !code || seen.has(id)) return;
+            seen.add(id);
+            words.push({ s, a, line, code, pos, end: w.char_type_name === 'end' });
+            if (!vkeys.has(s + ':' + a)) { vkeys.set(s + ':' + a, { s, a }); juz = juz || intIn(v.juz_number, 1, 30) || 0; }
           });
-        });
+        }));
         if (!words.length) throw new Error('empty page');
+        // an ayah number always closes its ayah's line (the data sometimes puts a line-ending number on the next line)
+        const lineOf = new Map(words.map(w => [w.s + ':' + w.a + ':' + w.pos, w.line]));
+        words.forEach(w => { if (w.end) { const prev = lineOf.get(w.s + ':' + w.a + ':' + (w.pos - 1)); if (prev && prev < w.line) w.line = prev; } });
+        words.sort((x, y) => x.line - y.line || x.s - y.s || x.a - y.a || x.pos - y.pos);
+        const verses = [...vkeys.values()].sort((x, y) => x.s - y.s || x.a - y.a);
         return { p, words, verses, juz };
       })().catch(e => { pageData.delete(p); throw e; }));
     }
@@ -98,8 +116,9 @@
   async function pageOf(s, a) {
     const k = s + ':' + a;
     if (ayahPage.has(k)) return ayahPage.get(k);
-    const d = await getJSON(`${API}/verses/by_key/${s}:${a}?fields=page_number&${LAYOUT}`);
-    const p = intIn(d && d.verse && d.verse.page_number, 1, LAST);
+    const d = await getJSON(`${API}/verses/by_key/${s}:${a}?words=true&word_fields=v2_page&${LAYOUT}`);
+    const ws = (d && d.verse && d.verse.words) || [];
+    const p = intIn(ws.length ? ws[0].v2_page : null, 1, LAST);
     if (p) ayahPage.set(k, p);
     return p;
   }
@@ -223,6 +242,7 @@
         line.append(h);
       } else if (sp && sp.basmala) {
         const b = el('div', 'mu-basmala');
+        b.style.fontFamily = '"qcf1"';
         bas.forEach(code => { const s = el('span', null, code); b.append(s); });
         line.append(b);
       } else {
@@ -252,13 +272,17 @@
     if (!sizes.has(p)) {
       text.classList.add('measure');
       let max = 0;
+      const widths = [];
       text.querySelectorAll('.mu-line').forEach(line => {
         const ws = line.querySelectorAll('.mu-w');
-        if (!ws.length) return;
         let w = 0; ws.forEach(s => { w += s.getBoundingClientRect().width; });
+        widths.push(w);
         max = Math.max(max, w);
       });
-      let bw = 0; text.querySelectorAll('.mu-basmala span').forEach(s => { bw += s.getBoundingClientRect().width; });
+      // short lines (a surah's last line) are centered in the print, not stretched across the page
+      text.querySelectorAll('.mu-line').forEach((line, i) => line.classList.toggle('short', widths[i] > 0 && widths[i] < max * 0.78));
+      let bw = 0; const firstBas = text.querySelector('.mu-basmala');   // one basmala (a page can hold several)
+      if (firstBas) firstBas.querySelectorAll('span').forEach(s => { bw += s.getBoundingClientRect().width; });
       text.classList.remove('measure');
       if (!max) return;                                    // not on screen yet: sized when it is shown
       sizes.set(p, { max, bw });
@@ -267,8 +291,8 @@
     if (!pw) return;
     const cs = getComputedStyle(page);
     const inner = (pw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / pw * 100;   // text width, % of the page
-    const size = p <= 2 ? Math.min(inner * 100 / z.max * 0.8, 12) : Math.min(inner * 100 / z.max * 0.985, 6.2);
-    const bas = z.bw ? Math.min(inner * 0.6 * 100 / z.bw, size * 1.7) : size;
+    const size = p <= 2 ? Math.min(inner * 100 / z.max * 0.9, 13) : Math.min(inner * 100 / z.max * 0.985, 6.2);
+    const bas = z.bw ? Math.min(inner * (p <= 2 ? 0.5 : 0.56) * 100 / z.bw, size * (p <= 2 ? 1.15 : 2.4)) : size;
     text.style.fontSize = size + 'cqw';
     page.querySelectorAll('.mu-basmala').forEach(b => { b.style.fontFamily = '"qcf1"'; b.style.fontSize = bas + 'cqw'; });
   }

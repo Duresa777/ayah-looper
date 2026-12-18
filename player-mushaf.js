@@ -239,7 +239,7 @@
     const ms = (act ? act.start : video.currentTime) * 1000 + 30;
     const v = verseAt(ms);
     if (v) { try { return (await pageOf(rec.n, v.n)) || chapter(rec.n).page; } catch (e) {} }
-    return chapter(rec.n).page;
+    try { return (await pageOf(rec.n, 1)) || chapter(rec.n).page; } catch (e) { return chapter(rec.n).page; }
   }
 
   // ---------------------------------------------------------------- the medallion
