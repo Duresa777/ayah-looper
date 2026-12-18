@@ -216,8 +216,8 @@ body.pm-open .video-wrapper, body.pm-open #seoWidget { display: none; }
 .pm-spread.two .side-r .mu-page { border-radius: 4px 14px 14px 4px; box-shadow: inset 18px 0 24px -18px rgba(0,0,0,.18), 0 30px 60px -30px rgba(0,0,0,.7); }
 .pm-spread.two .side-l .mu-page { border-radius: 14px 4px 4px 14px; box-shadow: inset -18px 0 24px -18px rgba(0,0,0,.18), 0 30px 60px -30px rgba(0,0,0,.7); }
 .pm-spread:not(.two) .mu-page { border-radius: 14px; }
-.pm-view { --lp: rgba(201,162,107,.17); --glow: #7a4a14; }
-.pm-view.mu-night { --lp: color-mix(in oklab, var(--primary) 14%, transparent); --glow: var(--primary); }
+.pm-view { --lp: rgba(201,162,107,.26); --glow: #7a4a14; }
+.pm-view.mu-night { --lp: color-mix(in oklab, var(--primary) 20%, transparent); --glow: var(--primary); }
 
 /* layered highlighting: the loop, the ayah, the word */
 .pm-view .mu-w.lp { background: var(--lp); }
@@ -288,6 +288,8 @@ body.pm-open .video-wrapper, body.pm-open #seoWidget { display: none; }
 .repeat-badge { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; font: 600 .8rem/1 var(--font-ui);
   color: var(--text-main); background: color-mix(in oklab, var(--primary) 14%, transparent); border: 1px solid var(--line-strong); }
 .repeat-badge[hidden] { display: none; }
+.repeat-group { flex-wrap: wrap; height: auto; min-height: 42px; padding-block: 6px; max-width: 100%; row-gap: 4px; }
+.repeat-group > span { white-space: normal; }
 .repeat-group select { height: 30px; border: 0; border-radius: 8px; background: var(--raised); color: var(--text-main); font: 600 .9rem/1 var(--font-ui); padding: 0 6px; }
 
 @media (max-width: 820px) {

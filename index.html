@@ -228,7 +228,7 @@ video { display: block; width: 100%; max-height: 62vh; background: #000; object-
 .cuts-empty { padding: 26px 16px; text-align: center; color: var(--text-muted); font-size: .9rem; }
 .cuts-empty kbd { font: 600 .8rem var(--font-ui); background: var(--raised); border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; color: var(--text-main); }
 .cuts-foot { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
-.cuts-foot .action-btn { flex: 1; height: 38px; font-size: .85rem; background: transparent; }
+.cuts-foot .action-btn { flex: 1 1 0; min-width: 0; height: auto; min-height: 38px; padding-block: 6px; font-size: .85rem; background: transparent; white-space: normal; line-height: 1.2; text-align: center; }
 
 /* Split: header button, starter, page groups, link loops */
 .cuts-head-end { display: inline-flex; align-items: center; gap: 10px; }
@@ -332,7 +332,9 @@ video { display: block; width: 100%; max-height: 62vh; background: #000; object-
 [dir="rtl"] .foot-links { flex-direction: row-reverse; }
 
 /* Reciter switcher on the now-playing card */
-.reciter-switch { position: relative; display: inline-flex; align-items: center; margin-top: 14px; }
+.reciter-switch { position: relative; display: inline-flex; align-items: center; margin-top: 14px; max-width: 100%; }
+.reciter-switch select { max-width: 100%; text-overflow: ellipsis; }
+#audioDisplay { min-width: 0; max-width: 100%; }
 .reciter-switch > i:first-child { position: absolute; inset-inline-start: 14px; color: var(--primary); pointer-events: none; }
 .reciter-switch .chev { position: absolute; inset-inline-end: 14px; color: var(--text-muted); pointer-events: none; font-size: .9rem; }
 #reciterSwitch {
@@ -361,7 +363,7 @@ video { display: block; width: 100%; max-height: 62vh; background: #000; object-
 
 /* ================= MOBILE ================= */
 @media (max-width: 980px) {
-  .workspace-row { grid-template-columns: 1fr; }
+  .workspace-row { grid-template-columns: minmax(0, 1fr); }
   .cuts-sidebar { position: static; max-height: none; }
   #cutsContainer { max-height: 46vh; }
 }
