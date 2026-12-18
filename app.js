@@ -635,7 +635,7 @@ function renderSlices() {
     const emptyEl = document.getElementById('cutsEmpty');
     if (emptyEl) emptyEl.style.display = slices.length ? 'none' : '';
     if (isLooping) markActive();
-    window.dispatchEvent(new CustomEvent('ayah:slices', { detail: slices.map(s => ({ start: s.start, end: s.end })) }));
+    window.dispatchEvent(new CustomEvent('ayah:slices', { detail: slices.map(s => ({ start: s.start, end: s.end, page: s.page || 0, a1: s.a1 || 0, a2: s.a2 || 0, id: s.id })) }));
     window.dispatchEvent(new CustomEvent('ayah:cuts'));
 }
 

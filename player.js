@@ -6,39 +6,124 @@
         const setMode = (m) => { document.body.dataset.mode = m; };
 
         // ---------- Custom audio bar ----------
-        const fmt = (s) => { if (!isFinite(s)) return '0:00'; const m = Math.floor(s / 60), r = Math.floor(s % 60); return m + ':' + (r < 10 ? '0' : '') + r; };
-        const seek = $('customSeekBar'), fill = $('seekFill');
-        $('customPlayBtn').addEventListener('click', () => player.paused ? player.play() : player.pause());
-        player.addEventListener('play',  () => { $('customPlayIcon').className = 'ph-fill ph-pause'; $('customPlayBtn').setAttribute('aria-label', 'Pause'); });
-        player.addEventListener('pause', () => { $('customPlayIcon').className = 'ph-fill ph-play';  $('customPlayBtn').setAttribute('aria-label', 'Play'); });
-        player.addEventListener('loadedmetadata', () => { seek.max = player.duration; $('durationDisplay').textContent = fmt(player.duration); drawMarks(); });
-        player.addEventListener('timeupdate', () => {
-            seek.value = player.currentTime;
-            $('currentTimeDisplay').textContent = fmt(player.currentTime);
-            fill.style.width = player.duration ? (player.currentTime / player.duration * 100) + '%' : 0;
-        });
-        seek.addEventListener('input', () => { player.currentTime = seek.value; });
+        // Once a surah is split, the timeline shows one Mushaf page at a time (or 10 cuts at a time for
+        // long lists of single ayahs), so 141 marks never crowd one bar. "Whole surah" zooms back out.
+        const fmt = (s) => { if (!isFinite(s)) return '0:00'; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = Math.floor(s % 60);
+            return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (r < 10 ? '0' : '') + r; };
+        const seek = $('customSeekBar'), fill = $('seekFill'), seekBox = seek.closest('.seek');
+        let lastSlices = [], windows = null, zoomed = true, idx = 0, playIdx = -1, activeRange = null;
 
-        // ---------- Ayah marks + active band on the timeline ----------
-        let lastSlices = [];
+        function buildWindows(list) {
+            if (!list.length) return null;
+            if (list.some(s => s.page)) {
+                const w = [];
+                list.forEach(s => { const g = w[w.length - 1];
+                    if (g && g.page === s.page) g.end = Math.max(g.end, s.end);
+                    else w.push({ page: s.page, start: s.start, end: s.end }); });
+                return w.length > 1 ? w : null;
+            }
+            if (list.length <= 24) return null;
+            const w = [];
+            for (let i = 0; i < list.length; i += 10) {
+                const part = list.slice(i, i + 10), f = part[0], l = part[part.length - 1];
+                w.push({ start: f.start, end: l.end, a: f.a1 || f.id, b: l.a2 || l.id });
+            }
+            return w;
+        }
+        const view = () => (zoomed && windows && windows[idx]) ? windows[idx] : { start: 0, end: player.duration || 0 };
+        const windowAt = (time) => windows ? windows.findIndex((w, i) => time >= w.start && (time < w.end || i === windows.length - 1)) : -1;
+
+        function paintNav() {
+            const box = $('tlView');
+            box.hidden = !windows || !player.duration;
+            if (box.hidden) return;
+            const w = windows[idx];
+            const label = w.page ? t('pageN', { n: w.page }) : t('ayahsRange', { a: w.a, b: w.b });
+            $('tlLabel').textContent = zoomed ? label : t('tlWhole');
+            $('tlPos').textContent = zoomed ? (idx + 1) + ' / ' + windows.length : '';
+            $('tlPrev').disabled = !zoomed || idx === 0;
+            $('tlNext').disabled = !zoomed || idx === windows.length - 1;
+            const zt = zoomed ? t('tlWhole') : (windows[0].page ? t('tlPageView') : t('tlZoomIn'));
+            $('tlZoomText').textContent = zt;
+            $('tlZoom').setAttribute('aria-label', zt);
+            $('tlZoom').setAttribute('aria-pressed', String(!zoomed));
+            $('tlZoom').querySelector('i').className = 'ph ' + (zoomed ? 'ph-arrows-out-line-horizontal' : 'ph-arrows-in-line-horizontal');
+        }
+        function paintTime() {
+            const v = view(), len = v.end - v.start, now = player.currentTime;
+            seek.value = Math.min(Math.max(now, v.start), v.end);
+            $('currentTimeDisplay').textContent = fmt(now);
+            fill.style.width = len > 0 ? Math.min(100, Math.max(0, (now - v.start) / len * 100)) + '%' : 0;
+            seekBox.classList.toggle('is-outside', now < v.start - 0.05 || now > v.end + 0.05);
+        }
+        function paintBand() {
+            const band = $('seekBand'), v = view(), len = v.end - v.start, d = activeRange;
+            const a = d && Math.max(d.start, v.start), b = d && Math.min(d.end, v.end);
+            if (!d || !(len > 0) || !(b > a)) { band.style.display = 'none'; return; }
+            band.style.display = 'block';
+            band.style.left = ((a - v.start) / len * 100) + '%';
+            band.style.width = ((b - a) / len * 100) + '%';
+        }
         function drawMarks() {
             const box = $('seekMarks'); box.textContent = '';
-            if (!player.duration) return;
+            const v = view(), len = v.end - v.start;
+            seekBox.classList.toggle('is-zoomed', !!(zoomed && windows));
+            if (!player.duration || !(len > 0)) return;
+            seek.min = v.start; seek.max = v.end;
+            $('durationDisplay').textContent = (zoomed && windows) ? fmt(v.start) + ' – ' + fmt(v.end) : fmt(player.duration);
             lastSlices.forEach(s => {
+                if (s.end <= v.start + 0.05 || s.end >= v.end - 0.05) return;   // the edges of the view need no mark
                 const i = document.createElement('i');
-                i.style.left = (s.end / player.duration * 100) + '%';
+                i.style.left = ((s.end - v.start) / len * 100) + '%';
                 box.appendChild(i);
             });
         }
-        window.addEventListener('ayah:slices', (e) => { lastSlices = e.detail || []; drawMarks(); });
-        window.addEventListener('ayah:active', (e) => {
-            const band = $('seekBand'), d = e.detail;
-            document.body.classList.toggle('looping', !!d);
-            if (!d || !player.duration) { band.style.display = 'none'; return; }
-            band.style.display = 'block';
-            band.style.left = (d.start / player.duration * 100) + '%';
-            band.style.width = ((d.end - d.start) / player.duration * 100) + '%';
+        function repaint() { paintNav(); drawMarks(); paintBand(); paintTime(); }
+        function showWindow(i) { if (!windows) return; idx = Math.max(0, Math.min(windows.length - 1, i)); repaint(); }
+
+        $('customPlayBtn').addEventListener('click', () => player.paused ? player.play() : player.pause());
+        player.addEventListener('play',  () => { $('customPlayIcon').className = 'ph-fill ph-pause'; $('customPlayBtn').setAttribute('aria-label', 'Pause'); });
+        player.addEventListener('pause', () => { $('customPlayIcon').className = 'ph-fill ph-play';  $('customPlayBtn').setAttribute('aria-label', 'Play'); });
+        player.addEventListener('loadedmetadata', () => { playIdx = -1; follow(); repaint(); });
+        // The view follows the recitation into the next page; browsing with the arrows stays put
+        // until playback itself crosses into another page.
+        function follow() {
+            const w = windowAt(player.currentTime);
+            if (w >= 0 && w !== playIdx) { playIdx = w; if (zoomed && w !== idx) { idx = w; repaint(); return true; } }
+            return false;
+        }
+        player.addEventListener('timeupdate', () => { if (!follow()) paintTime(); });
+        player.addEventListener('seeked', () => { if (!follow()) paintTime(); });
+        seek.addEventListener('input', () => { player.currentTime = +seek.value; paintTime(); });
+        $('tlPrev').addEventListener('click', () => showWindow(idx - 1));
+        $('tlNext').addEventListener('click', () => showWindow(idx + 1));
+        $('tlZoom').addEventListener('click', () => {
+            zoomed = !zoomed;
+            if (zoomed) { const w = windowAt(player.currentTime); idx = w >= 0 ? w : idx; }
+            repaint();
         });
+
+        // ---------- Ayah marks + active band on the timeline ----------
+        window.addEventListener('ayah:slices', (e) => {
+            lastSlices = e.detail || [];
+            const had = !!windows;
+            windows = buildWindows(lastSlices);
+            if (windows && !had) zoomed = true;
+            playIdx = -1;
+            const w = windowAt(player.currentTime);
+            idx = windows ? (w >= 0 ? w : Math.min(idx, windows.length - 1)) : 0;
+            repaint();
+        });
+        window.addEventListener('ayah:active', (e) => {
+            activeRange = e.detail || null;
+            document.body.classList.toggle('looping', !!activeRange);
+            if (activeRange && windows && zoomed) {
+                const w = windowAt(activeRange.start + 0.01);
+                if (w >= 0 && w !== idx) { idx = w; playIdx = w; repaint(); return; }
+            }
+            paintBand();
+        });
+        window.addEventListener('ayah:lang', paintNav);
 
         // ---------- Show a recitation (library or local audio) ----------
         // sub is a function so it re-translates when the language changes
