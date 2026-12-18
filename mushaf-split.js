@@ -162,5 +162,19 @@
   function qdcUrl(rk, surah) { return S() ? S().timedFor(rk, surah) : null; }
   const canSplit = (rk) => !!recOf(rk);
 
-  window.AL_SPLIT = { split, isQdc, isTimed, qdcUrl, canSplit, _byPageThirds: byPageThirds, _byAyah: byAyah };
+  // For the Mushaf page: checked timings of one recording (cached), and its page-third parts
+  const tCache = new Map();
+  function timings(rk, surah) {
+    const k = rk + ':' + surah;
+    if (!tCache.has(k)) tCache.set(k, loadTimings(rk, surah).then(async t => { await checkLength(t); return t; }).catch(e => { tCache.delete(k); throw e; }));
+    return tCache.get(k);
+  }
+  const pCache = new Map();
+  function pageParts(rk, surah) {
+    const k = rk + ':' + surah;
+    if (!pCache.has(k)) pCache.set(k, Promise.all([timings(rk, surah), loadWords(surah)]).then(([t, w]) => byPageThirds(t, w, true)).catch(e => { pCache.delete(k); throw e; }));
+    return pCache.get(k);
+  }
+
+  window.AL_SPLIT = { split, isQdc, isTimed, qdcUrl, canSplit, timings, pageParts, _byPageThirds: byPageThirds, _byAyah: byAyah };
 })();

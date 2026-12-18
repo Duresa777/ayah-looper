@@ -1,7 +1,7 @@
 /* Phosphor Icons (MIT licence, phosphoricons.com), trimmed to the icons Ayah Looper uses and served from this site. */
 @font-face {
   font-family: "Phosphor";
-  src: url("Phosphor.woff2?v=29") format("woff2");
+  src: url("Phosphor.woff2?v=30") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -61,6 +61,7 @@
 .ph.ph-magnifying-glass:before { content: "\e30c"; }
 .ph.ph-microphone-stage:before { content: "\e75c"; }
 .ph.ph-minus:before { content: "\e32a"; }
+.ph.ph-moon:before { content: "\e330"; }
 .ph.ph-pause:before { content: "\e39e"; }
 .ph.ph-pencil-simple:before { content: "\e3b4"; }
 .ph.ph-picture-in-picture:before { content: "\e64c"; }
@@ -68,6 +69,7 @@
 .ph.ph-plus:before { content: "\e3d4"; }
 .ph.ph-question:before { content: "\e3e8"; }
 .ph.ph-repeat:before { content: "\e3f6"; }
+.ph.ph-repeat-once:before { content: "\e3f8"; }
 .ph.ph-rows:before { content: "\e5a2"; }
 .ph.ph-scissors:before { content: "\eae0"; }
 .ph.ph-sign-out:before { content: "\e42a"; }
@@ -75,6 +77,7 @@
 .ph.ph-skip-forward:before { content: "\e5a6"; }
 .ph.ph-sparkle:before { content: "\e6a2"; }
 .ph.ph-stop:before { content: "\e46c"; }
+.ph.ph-sun:before { content: "\e472"; }
 .ph.ph-translate:before { content: "\e4a2"; }
 .ph.ph-trash:before { content: "\e4a6"; }
 .ph.ph-upload-simple:before { content: "\e4c0"; }
@@ -83,7 +86,7 @@
 .ph.ph-x:before { content: "\e4f6"; }
 @font-face {
   font-family: "Phosphor-Fill";
-  src: url("Phosphor-Fill.woff2?v=29") format("woff2");
+  src: url("Phosphor-Fill.woff2?v=30") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -143,6 +146,7 @@
 .ph-fill.ph-magnifying-glass:before { content: "\e30c"; }
 .ph-fill.ph-microphone-stage:before { content: "\e75c"; }
 .ph-fill.ph-minus:before { content: "\e32a"; }
+.ph-fill.ph-moon:before { content: "\e330"; }
 .ph-fill.ph-pause:before { content: "\e39e"; }
 .ph-fill.ph-pencil-simple:before { content: "\e3b4"; }
 .ph-fill.ph-picture-in-picture:before { content: "\e64c"; }
@@ -150,6 +154,7 @@
 .ph-fill.ph-plus:before { content: "\e3d4"; }
 .ph-fill.ph-question:before { content: "\e3e8"; }
 .ph-fill.ph-repeat:before { content: "\e3f6"; }
+.ph-fill.ph-repeat-once:before { content: "\e3f8"; }
 .ph-fill.ph-rows:before { content: "\e5a2"; }
 .ph-fill.ph-scissors:before { content: "\eae0"; }
 .ph-fill.ph-sign-out:before { content: "\e42a"; }
@@ -157,6 +162,7 @@
 .ph-fill.ph-skip-forward:before { content: "\e5a6"; }
 .ph-fill.ph-sparkle:before { content: "\e6a2"; }
 .ph-fill.ph-stop:before { content: "\e46c"; }
+.ph-fill.ph-sun:before { content: "\e472"; }
 .ph-fill.ph-translate:before { content: "\e4a2"; }
 .ph-fill.ph-trash:before { content: "\e4a6"; }
 .ph-fill.ph-upload-simple:before { content: "\e4c0"; }
@@ -165,7 +171,7 @@
 .ph-fill.ph-x:before { content: "\e4f6"; }
 @font-face {
   font-family: "Phosphor-Bold";
-  src: url("Phosphor-Bold.woff2?v=29") format("woff2");
+  src: url("Phosphor-Bold.woff2?v=30") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -225,6 +231,7 @@
 .ph-bold.ph-magnifying-glass:before { content: "\e30c"; }
 .ph-bold.ph-microphone-stage:before { content: "\e75c"; }
 .ph-bold.ph-minus:before { content: "\e32a"; }
+.ph-bold.ph-moon:before { content: "\e330"; }
 .ph-bold.ph-pause:before { content: "\e39e"; }
 .ph-bold.ph-pencil-simple:before { content: "\e3b4"; }
 .ph-bold.ph-picture-in-picture:before { content: "\e64c"; }
@@ -232,6 +239,7 @@
 .ph-bold.ph-plus:before { content: "\e3d4"; }
 .ph-bold.ph-question:before { content: "\e3e8"; }
 .ph-bold.ph-repeat:before { content: "\e3f6"; }
+.ph-bold.ph-repeat-once:before { content: "\e3f8"; }
 .ph-bold.ph-rows:before { content: "\e5a2"; }
 .ph-bold.ph-scissors:before { content: "\eae0"; }
 .ph-bold.ph-sign-out:before { content: "\e42a"; }
@@ -239,6 +247,7 @@
 .ph-bold.ph-skip-forward:before { content: "\e5a6"; }
 .ph-bold.ph-sparkle:before { content: "\e6a2"; }
 .ph-bold.ph-stop:before { content: "\e46c"; }
+.ph-bold.ph-sun:before { content: "\e472"; }
 .ph-bold.ph-translate:before { content: "\e4a2"; }
 .ph-bold.ph-trash:before { content: "\e4a6"; }
 .ph-bold.ph-upload-simple:before { content: "\e4c0"; }
