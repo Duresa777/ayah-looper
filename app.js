@@ -229,6 +229,7 @@ function setLoopButton(on) {
         ? `<i class="ph-fill ph-stop"></i> <span>${t('stopLooping')}</span>`
         : `<i class="ph-bold ph-repeat"></i> <span>${t('startLooping')}</span>`;
     toggleLoopBtn.classList.toggle('stop-state', on);
+    paintRepeatBadge();
     if (!on) {
         loopRange = null;
         window.dispatchEvent(new CustomEvent('ayah:active', { detail: null }));
@@ -237,6 +238,18 @@ function setLoopButton(on) {
 }
 let currentSliceIndex = 0;
 let lastCutTime = 0.0;
+// Repeat each part N times, then move on to the next part (0 = forever)
+const REPEAT_CHOICES = [0, 1, 2, 3, 5, 7, 10, 15, 20, 30];
+let repeatTarget = (() => { const v = Number(localStorage.getItem('ayah_repeats')); return REPEAT_CHOICES.includes(v) ? v : 0; })();
+let repeatsDone = 0;
+function announceRepeats() { window.dispatchEvent(new CustomEvent('ayah:repeat', { detail: { done: repeatsDone, target: repeatTarget } })); paintRepeatBadge(); }
+function resetRepeats() { repeatsDone = 0; announceRepeats(); }
+function paintRepeatBadge() {
+    const b = document.getElementById('repeatBadge');
+    if (!b) return;
+    b.hidden = !(isLooping && repeatTarget);
+    b.textContent = t('repeatOf', { n: Math.min(repeatsDone + 1, repeatTarget), m: repeatTarget });
+}
 let isLooping = false; 
 let loopTimeout = null; 
 
@@ -690,6 +703,7 @@ function startLoopRange(from, to, kind) {
     setLoopButton(true);
     loopRange = { from, to, kind };
     currentSliceIndex = from;
+    repeatsDone = 0;
     video.currentTime = slices[from].start;
     video.play();
     updateUI();
@@ -704,6 +718,7 @@ function startLoopAt(index) {
     setLoopButton(true);
     loopRange = null;
     currentSliceIndex = index;
+    repeatsDone = 0;
     const active = getActiveSlice();
     if (active) video.currentTime = active.start;
     video.play();
@@ -793,6 +808,7 @@ toggleLoopBtn.addEventListener('click', () => {
     if (isLooping) {
         setLoopButton(true);
         currentSliceIndex = 0; 
+        repeatsDone = 0;
         
         const active = getActiveSlice();
         if (active) video.currentTime = active.start;
@@ -823,12 +839,31 @@ function checkLoopEnd() {
         video.pause();
 
         const delayMs = clampDelay() * 1000;
+        repeatsDone++;
+        // Repeated enough? Move on to the next part, or finish after the last one.
+        let moveTo = null;
+        if (repeatTarget && repeatsDone >= repeatTarget) {
+            const lastIdx = loopRange ? loopRange.to : currentSliceIndex;
+            if (lastIdx < getTotalSlicesCount() - 1) moveTo = lastIdx + 1;
+            else {
+                isLooping = false;
+                repeatsDone = 0;
+                setLoopButton(false);
+                setStatus('statusRepeatsDone', { n: repeatTarget });
+                prevBtn.disabled = true; nextBtn.disabled = true;
+                announceRepeats();
+                return;
+            }
+        }
         if (delayMs > 0) {
             setStatus('statusPausing', { s: loopDelayInput.value });
         }
+        announceRepeats();
 
         loopTimeout = setTimeout(() => {
-            video.currentTime = currentSlice.start;
+            if (moveTo != null) { loopRange = null; currentSliceIndex = moveTo; repeatsDone = 0; }
+            const next = moveTo != null ? getActiveSlice() : currentSlice;
+            video.currentTime = next.start;
             video.play();
             loopTimeout = null;
             updateUI();
@@ -856,6 +891,7 @@ nextBtn.addEventListener('click', () => {
         loopTimeout = null;
         
         currentSliceIndex++;
+        repeatsDone = 0;
         const active = getActiveSlice();
         if (active) {
             video.currentTime = active.start;
@@ -872,6 +908,7 @@ prevBtn.addEventListener('click', () => {
         loopTimeout = null;
         
         currentSliceIndex--;
+        repeatsDone = 0;
         const active = getActiveSlice();
         if (active) {
             video.currentTime = active.start;
@@ -902,8 +939,55 @@ function updateUI() {
     nextBtn.disabled = currentSliceIndex >= totalSlices - 1;
     markActive();
     startLoopWatch();
+    announceRepeats();
     window.dispatchEvent(new CustomEvent('ayah:active', { detail: { start: currentSlice.start, end: currentSlice.end } }));
 }
+
+// --- Repeat count ---
+const repeatSelect = document.getElementById('repeatCount');
+function fillRepeatSelect() {
+    if (!repeatSelect) return;
+    repeatSelect.textContent = '';
+    REPEAT_CHOICES.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n ? String(n) : t('repeatForever'); repeatSelect.append(o); });
+    repeatSelect.value = repeatTarget;
+}
+function setRepeatTarget(n) {
+    repeatTarget = REPEAT_CHOICES.includes(n) ? n : 0;
+    try { localStorage.setItem('ayah_repeats', String(repeatTarget)); } catch (e) {}
+    if (repeatSelect) repeatSelect.value = repeatTarget;
+    if (repeatTarget && repeatsDone >= repeatTarget) repeatsDone = repeatTarget - 1;   // finish the current repeat, then move on
+    announceRepeats();
+}
+if (repeatSelect) {
+    fillRepeatSelect();
+    repeatSelect.addEventListener('change', () => setRepeatTarget(Number(repeatSelect.value)));
+    window.addEventListener('ayah:lang', fillRepeatSelect);
+}
+
+// --- What the Mushaf view in the player drives ---
+window.AL_LOOP = {
+    video,
+    slices: () => slices,
+    active: () => getActiveSlice(),
+    index: () => currentSliceIndex,
+    range: () => loopRange,
+    looping: () => isLooping,
+    repeats: () => ({ done: repeatsDone, target: repeatTarget }),
+    setRepeats: setRepeatTarget,
+    choices: REPEAT_CHOICES,
+    delay: () => clampDelay(),
+    setDelay(v) { loopDelayInput.value = Math.max(0, Math.min(30, Math.round(v * 2) / 2)); clampDelay(); },
+    speed: () => video.playbackRate,
+    cycleSpeed: () => speedBtn.click(),
+    toggle: () => toggleLoopBtn.click(),
+    next: () => nextBtn.click(),
+    prev: () => prevBtn.click(),
+    canPrev: () => isLooping && !prevBtn.disabled,
+    canNext: () => isLooping && !nextBtn.disabled,
+    loopIndex: (i) => startLoopAt(i),
+    playPause: () => { if (!video.getAttribute('src')) return; video.paused ? video.play() : video.pause(); },
+    status: () => statusText.textContent
+};
 
 // --- Keyboard Shortcuts ---
 document.addEventListener('keydown', (event) => {

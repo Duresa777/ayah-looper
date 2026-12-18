@@ -1,7 +1,7 @@
 /* Phosphor Icons (MIT licence, phosphoricons.com), trimmed to the icons Ayah Looper uses and served from this site. */
 @font-face {
   font-family: "Phosphor";
-  src: url("Phosphor.woff2?v=30") format("woff2");
+  src: url("Phosphor.woff2?v=31") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -53,6 +53,7 @@
 .ph.ph-gear-six:before { content: "\e272"; }
 .ph.ph-google-logo:before { content: "\e292"; }
 .ph.ph-heart:before { content: "\e2a8"; }
+.ph.ph-highlighter-circle:before { content: "\e632"; }
 .ph.ph-info:before { content: "\e2ce"; }
 .ph.ph-instagram-logo:before { content: "\e2d0"; }
 .ph.ph-keyboard:before { content: "\e2d8"; }
@@ -86,7 +87,7 @@
 .ph.ph-x:before { content: "\e4f6"; }
 @font-face {
   font-family: "Phosphor-Fill";
-  src: url("Phosphor-Fill.woff2?v=30") format("woff2");
+  src: url("Phosphor-Fill.woff2?v=31") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -138,6 +139,7 @@
 .ph-fill.ph-gear-six:before { content: "\e272"; }
 .ph-fill.ph-google-logo:before { content: "\e292"; }
 .ph-fill.ph-heart:before { content: "\e2a8"; }
+.ph-fill.ph-highlighter-circle:before { content: "\e632"; }
 .ph-fill.ph-info:before { content: "\e2ce"; }
 .ph-fill.ph-instagram-logo:before { content: "\e2d0"; }
 .ph-fill.ph-keyboard:before { content: "\e2d8"; }
@@ -171,7 +173,7 @@
 .ph-fill.ph-x:before { content: "\e4f6"; }
 @font-face {
   font-family: "Phosphor-Bold";
-  src: url("Phosphor-Bold.woff2?v=30") format("woff2");
+  src: url("Phosphor-Bold.woff2?v=31") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -223,6 +225,7 @@
 .ph-bold.ph-gear-six:before { content: "\e272"; }
 .ph-bold.ph-google-logo:before { content: "\e292"; }
 .ph-bold.ph-heart:before { content: "\e2a8"; }
+.ph-bold.ph-highlighter-circle:before { content: "\e632"; }
 .ph-bold.ph-info:before { content: "\e2ce"; }
 .ph-bold.ph-instagram-logo:before { content: "\e2d0"; }
 .ph-bold.ph-keyboard:before { content: "\e2d8"; }
