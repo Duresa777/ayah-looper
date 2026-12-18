@@ -1,7 +1,7 @@
 /* Phosphor Icons (MIT licence, phosphoricons.com), trimmed to the icons Ayah Looper uses and served from this site. */
 @font-face {
   font-family: "Phosphor";
-  src: url("Phosphor.woff2?v=27") format("woff2");
+  src: url("Phosphor.woff2?v=29") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -73,6 +73,7 @@
 .ph.ph-sign-out:before { content: "\e42a"; }
 .ph.ph-skip-back:before { content: "\e5a4"; }
 .ph.ph-skip-forward:before { content: "\e5a6"; }
+.ph.ph-sparkle:before { content: "\e6a2"; }
 .ph.ph-stop:before { content: "\e46c"; }
 .ph.ph-translate:before { content: "\e4a2"; }
 .ph.ph-trash:before { content: "\e4a6"; }
@@ -82,7 +83,7 @@
 .ph.ph-x:before { content: "\e4f6"; }
 @font-face {
   font-family: "Phosphor-Fill";
-  src: url("Phosphor-Fill.woff2?v=27") format("woff2");
+  src: url("Phosphor-Fill.woff2?v=29") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -154,6 +155,7 @@
 .ph-fill.ph-sign-out:before { content: "\e42a"; }
 .ph-fill.ph-skip-back:before { content: "\e5a4"; }
 .ph-fill.ph-skip-forward:before { content: "\e5a6"; }
+.ph-fill.ph-sparkle:before { content: "\e6a2"; }
 .ph-fill.ph-stop:before { content: "\e46c"; }
 .ph-fill.ph-translate:before { content: "\e4a2"; }
 .ph-fill.ph-trash:before { content: "\e4a6"; }
@@ -163,7 +165,7 @@
 .ph-fill.ph-x:before { content: "\e4f6"; }
 @font-face {
   font-family: "Phosphor-Bold";
-  src: url("Phosphor-Bold.woff2?v=27") format("woff2");
+  src: url("Phosphor-Bold.woff2?v=29") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -235,6 +237,7 @@
 .ph-bold.ph-sign-out:before { content: "\e42a"; }
 .ph-bold.ph-skip-back:before { content: "\e5a4"; }
 .ph-bold.ph-skip-forward:before { content: "\e5a6"; }
+.ph-bold.ph-sparkle:before { content: "\e6a2"; }
 .ph-bold.ph-stop:before { content: "\e46c"; }
 .ph-bold.ph-translate:before { content: "\e4a2"; }
 .ph-bold.ph-trash:before { content: "\e4a6"; }
