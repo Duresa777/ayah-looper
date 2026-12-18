@@ -35,7 +35,8 @@
     try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
     if (!silent) window.dispatchEvent(new CustomEvent('ayah:saved', { detail: d }));
   }
-  const idFor = (item) => item.id || ((item.rk || 'file') + ':' + (item.number || item.title));
+  const isMushaf = (item) => /^https:\/\/download\.quranicaudio\.com\/qdc\//.test(item && item.audio || '');
+  const idFor = (item) => item.id || ((item.rk || 'file') + (isMushaf(item) ? '.mushaf' : '') + ':' + (item.number || item.title));
 
   // Reciters offered in the library and in the player's switcher
   const RECITERS = [
@@ -49,8 +50,8 @@
   };
   const reciterName = (item) => (item.rk && t('rec_' + item.rk) !== 'rec_' + item.rk) ? t('rec_' + item.rk) : (item.reciter || '');
   // Cuts are stored per reciter ("ayahLooper_Al-Mulk__alafasy"); older cuts used the title alone
-  const cutsKey = (item) => 'ayahLooper_' + String(item.title).replace(/\s+/g, '_') + (item.rk ? '__' + item.rk : '');
-  const defaultName = (item) => [item.title, reciterName(item)].filter(Boolean).join(' · ');
+  const cutsKey = (item) => 'ayahLooper_' + String(item.title).replace(/\s+/g, '_') + (item.rk ? '__' + item.rk : '') + (isMushaf(item) ? '__qdc' : '');
+  const defaultName = (item) => [item.title, reciterName(item), isMushaf(item) ? t('mushafTag') : null].filter(Boolean).join(' · ');
 
   const api = {
     list() { return read().items.slice().sort((a, b) => (b.lastOpened || b.savedAt) - (a.lastOpened || a.savedAt)); },
@@ -137,7 +138,7 @@
     names.append(el('strong', null, item.name || item.title));
     const reciter = reciterName(item);
     const n = api.cutsFor(item);
-    names.append(el('span', 'saved-meta', [item.name ? item.title : null, reciter, n ? t('cutCount', { n }) : t('noCutsYet')].filter(Boolean).join(' · ')));
+    names.append(el('span', 'saved-meta', [item.name ? item.title : null, reciter, isMushaf(item) ? t('mushafTag') : null, n ? t('cutCount', { n }) : t('noCutsYet')].filter(Boolean).join(' · ')));
     a.append(med, names);
     if (item.ar) a.append(el('span', 'saved-ar arabic', item.ar));
     wrap.append(a);

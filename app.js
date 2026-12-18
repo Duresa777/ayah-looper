@@ -230,6 +230,7 @@ function setLoopButton(on) {
         : `<i class="ph-bold ph-repeat"></i> <span>${t('startLooping')}</span>`;
     toggleLoopBtn.classList.toggle('stop-state', on);
     if (!on) {
+        loopRange = null;
         window.dispatchEvent(new CustomEvent('ayah:active', { detail: null }));
         document.querySelectorAll('#sliceList .cut-item').forEach(li => li.classList.remove('is-active'));
     }
@@ -251,8 +252,10 @@ let legacyFileKey = null;
 if (passedTitle) {
     const base = `ayahLooper_${passedTitle.replace(/\s+/g, '_')}`;
     // Each reciter gets its own cuts: "ayahLooper_Al-Mulk__alafasy"
-    currentFileKey = passedReciter ? `${base}__${passedReciter}` : base;
-    if (passedReciter) legacyFileKey = base;
+    const isMushafRecording = window.AL_SPLIT && window.AL_SPLIT.isQdc(urlParams.get('audio'));
+    // Quran.com's recording (used for Mushaf splitting) has different timing: its cuts live separately
+    currentFileKey = passedReciter ? `${base}__${passedReciter}${isMushafRecording ? '__qdc' : ''}` : base;
+    if (passedReciter && !isMushafRecording) legacyFileKey = base;
     setTimeout(() => loadCutsFromPhone(), 200); // Auto-load previously saved cuts!
 }
 const migratedFlag = () => legacyFileKey ? legacyFileKey.replace('ayahLooper_', 'ayahLooper_migrated_') : null;
@@ -289,7 +292,10 @@ function sanitizeSlices(list) {
         if (!s || typeof s !== 'object') continue;
         const start = Number(s.start), end = Number(s.end);
         if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start || end > 36000) continue;
-        clean.push({ start: Math.round(start * 1000) / 1000, end: Math.round(end * 1000) / 1000 });
+        const c = { start: Math.round(start * 1000) / 1000, end: Math.round(end * 1000) / 1000 };
+        // optional Mushaf labels from splitting: page, part, lines l1–l2, ayahs a1–a2
+        for (const k of ['page', 'part', 'l1', 'l2', 'a1', 'a2']) if (Number.isInteger(s[k]) && s[k] >= 1 && s[k] <= 999) c[k] = s[k];
+        clean.push(c);
     }
     clean.sort((a, b) => a.start - b.start);
     clean.forEach((s, i) => { s.id = i + 1; });
@@ -301,7 +307,14 @@ async function loadCutsFromPhone() {
         slices = sanitizeSlices(list) || [];
         lastCutTime = slices.length ? slices[slices.length - 1].end : 0.0;
         renderSlices();
-        setStatus(statusKey, { n: slices.length });
+        if (urlParams.get('split') === 'done' && slices.length) {
+            const pages = new Set(slices.map(x => x.page).filter(Boolean)).size;
+            setStatus(pages ? 'splitDone' : 'splitDoneAyahs', { n: slices.length, p: pages });
+            const q = new URLSearchParams(location.search); q.delete('split');
+            history.replaceState(null, '', 'index.html?' + q.toString());
+        } else {
+            setStatus(statusKey, { n: slices.length });
+        }
     };
 
     // 1. Cloud copy for this reciter (when signed in)
@@ -475,8 +488,17 @@ document.getElementById('editEndMinus').addEventListener('click', () => nudgeCut
 document.getElementById('editEndPlus').addEventListener('click', () => nudgeCutModal('end', 0.5));
 
 // Attach Merge Button Listeners
+// When two labelled parts are merged, the result covers both (or loses page labels if pages differ)
+function joinLabels(a, b) {
+    if (a.page && b.page && a.page === b.page) { a.l2 = Math.max(a.l2 || 0, b.l2 || 0) || a.l2; }
+    else { delete a.page; delete a.part; delete a.l1; delete a.l2; }
+    if (a.a1 && b.a2) a.a2 = Math.max(a.a2 || 0, b.a2);
+    else { delete a.a1; delete a.a2; }
+}
+
 mergeUpBtn.addEventListener('click', () => {
     if (currentEditIndex > 0) {
+        joinLabels(slices[currentEditIndex - 1], slices[currentEditIndex]);
         slices[currentEditIndex - 1].end = slices[currentEditIndex].end;
         slices.splice(currentEditIndex, 1);
         finishMerge();
@@ -485,6 +507,7 @@ mergeUpBtn.addEventListener('click', () => {
 
 mergeDownBtn.addEventListener('click', () => {
     if (currentEditIndex < slices.length - 1) {
+        joinLabels(slices[currentEditIndex], slices[currentEditIndex + 1]);
         slices[currentEditIndex].end = slices[currentEditIndex + 1].end;
         slices.splice(currentEditIndex + 1, 1);
         finishMerge();
@@ -509,21 +532,64 @@ function fmtTime(sec) {
     return `${m}:${s}`;
 }
 
+// Label for a cut: a Mushaf part ("Part 2", lines 6–10 · ayahs 3–5), a real ayah, or a numbered cut
+function cutLabel(slice) {
+    const ayahs = slice.a1 ? (slice.a1 === slice.a2 || !slice.a2 ? t('ayahN', { n: slice.a1 }) : t('ayahsRange', { a: slice.a1, b: slice.a2 })) : '';
+    if (slice.page) return { mark: slice.part, title: t('partN', { n: slice.part }), meta: [t('linesRange', { a: slice.l1, b: slice.l2 }), ayahs].filter(Boolean).join(' · ') };
+    if (slice.a1) return { mark: slice.a1, title: ayahs, meta: null };
+    return { mark: slice.id, title: t('ayahN', { n: slice.id }), meta: null };
+}
+
+// Page heading with the "link" loops of the 3-part method: parts 1–2, then the whole page
+function pageHeading(page, from, to) {
+    const li = document.createElement('li');
+    li.className = 'page-group';
+    const h = document.createElement('span');
+    h.className = 'page-name'; h.textContent = t('pageN', { n: page });
+    li.append(h);
+    const chips = document.createElement('span'); chips.className = 'link-chips';
+    const chip = (label, a, b, kind) => {
+        const c = document.createElement('button');
+        c.type = 'button'; c.className = 'link-chip'; c.dataset.from = a; c.dataset.to = b;
+        c.innerHTML = '<i class="ph-bold ph-link"></i> '; c.append(label);
+        c.addEventListener('click', () => startLoopRange(a, b, kind));
+        return c;
+    };
+    if (to - from >= 2) chips.append(chip(t('loopParts12'), from, from + 1, 'link'));
+    if (to > from) chips.append(chip(t('loopWholePage'), from, to, 'page'));
+    li.append(chips);
+    return li;
+}
+
 function renderSlices() {
     sliceList.textContent = '';
+    if (loopRange && (!slices[loopRange.from] || !slices[loopRange.to])) loopRange = null;
 
     slices.forEach((slice, index) => {
         slice.id = index + 1;
 
+        // New page → heading (only when cuts came from Mushaf splitting)
+        if (slice.page && (index === 0 || slices[index - 1].page !== slice.page)) {
+            let last = index;
+            while (slices[last + 1] && slices[last + 1].page === slice.page) last++;
+            sliceList.appendChild(pageHeading(slice.page, index, last));
+        }
+
         const li = document.createElement('li');
-        li.className = 'cut-item';
+        li.className = 'cut-item' + (slice.page ? ' is-part' : '');
         li.dataset.index = index;
 
+        const lab = cutLabel(slice);
         const play = document.createElement('button');
         play.className = 'cut-play';
-        play.title = t('loopAyahN', { n: slice.id });
-        play.innerHTML = `<span class="medallion">${STAR}<span>${slice.id}</span></span>
-            <span class="cut-meta"><strong>${t('ayahN', { n: slice.id })}</strong><span class="tc" dir="ltr">${fmtTime(slice.start)} – ${fmtTime(slice.end)}</span></span>`;
+        play.title = slice.page ? t('pageN', { n: slice.page }) + ' · ' + lab.title : t('loopAyahN', { n: lab.mark });
+        play.innerHTML = `<span class="medallion">${STAR}<span>${lab.mark}</span></span>
+            <span class="cut-meta"><strong></strong><span class="tc" dir="ltr">${fmtTime(slice.start)} – ${fmtTime(slice.end)}</span></span>`;
+        play.querySelector('strong').textContent = lab.title;
+        if (lab.meta) {
+            const m = document.createElement('span'); m.className = 'cut-lines'; m.textContent = lab.meta;
+            play.querySelector('.cut-meta').insertBefore(m, play.querySelector('.tc'));
+        }
         play.addEventListener('click', () => startLoopAt(index));
 
         const actions = document.createElement('div');
@@ -570,12 +636,30 @@ function renderSlices() {
     if (emptyEl) emptyEl.style.display = slices.length ? 'none' : '';
     if (isLooping) markActive();
     window.dispatchEvent(new CustomEvent('ayah:slices', { detail: slices.map(s => ({ start: s.start, end: s.end })) }));
+    window.dispatchEvent(new CustomEvent('ayah:cuts'));
 }
 
 function markActive() {
     document.querySelectorAll('#sliceList .cut-item').forEach(li => {
-        li.classList.toggle('is-active', Number(li.dataset.index) === currentSliceIndex);
+        const i = Number(li.dataset.index);
+        li.classList.toggle('is-active', loopRange ? (i >= loopRange.from && i <= loopRange.to) : i === currentSliceIndex);
     });
+    document.querySelectorAll('#sliceList .link-chip').forEach(b => {
+        b.classList.toggle('is-active', !!loopRange && +b.dataset.from === loopRange.from && +b.dataset.to === loopRange.to);
+    });
+}
+
+function startLoopRange(from, to, kind) {
+    if (!video.getAttribute('src') || !slices[from] || !slices[to]) return;
+    clearTimeout(loopTimeout);
+    loopTimeout = null;
+    isLooping = true;
+    setLoopButton(true);
+    loopRange = { from, to, kind };
+    currentSliceIndex = from;
+    video.currentTime = slices[from].start;
+    video.play();
+    updateUI();
 }
 
 // Tap an ayah in the list to loop it straight away
@@ -585,6 +669,7 @@ function startLoopAt(index) {
     loopTimeout = null;
     isLooping = true;
     setLoopButton(true);
+    loopRange = null;
     currentSliceIndex = index;
     const active = getActiveSlice();
     if (active) video.currentTime = active.start;
@@ -640,7 +725,13 @@ function getTotalSlicesCount() {
     return slices.length;
 }
 
+// Linking: loop several neighbouring parts as one (e.g. parts 1–2, or a whole page)
+let loopRange = null; // { from, to, page, kind: 'link' | 'page' }
+
 function getActiveSlice() {
+    if (loopRange && slices[loopRange.from] && slices[loopRange.to]) {
+        return { id: 'range', start: slices[loopRange.from].start, end: slices[loopRange.to].end };
+    }
     if (slices.length === 0 && currentSliceIndex === 0) {
         if (video.duration) return { id: "Remaining", start: 0, end: video.duration };
         return null;
@@ -664,6 +755,7 @@ toggleLoopBtn.addEventListener('click', () => {
     }
     
     isLooping = !isLooping; 
+    loopRange = null;
     
     if (isLooping) {
         setLoopButton(true);
@@ -725,6 +817,7 @@ setInterval(() => { if (document.hidden && isLooping && !video.paused) checkLoop
 nextBtn.addEventListener('click', () => {
     const totalSlices = getTotalSlicesCount();
     
+    if (loopRange) { currentSliceIndex = loopRange.to; loopRange = null; }
     if (currentSliceIndex < totalSlices - 1 && isLooping) {
         clearTimeout(loopTimeout); 
         loopTimeout = null;
@@ -740,6 +833,7 @@ nextBtn.addEventListener('click', () => {
 });
 
 prevBtn.addEventListener('click', () => {
+    if (loopRange) { currentSliceIndex = loopRange.from; loopRange = null; }
     if (currentSliceIndex > 0 && isLooping) {
         clearTimeout(loopTimeout);
         loopTimeout = null;
@@ -761,7 +855,14 @@ function updateUI() {
     const totalSlices = getTotalSlicesCount();
     
         const range = `(${fmtTime(currentSlice.start)} – ${fmtTime(currentSlice.end)})`;
-    if (currentSlice.id === 'Remaining') setStatus('statusLoopingRest', { range });
+    if (currentSlice.id === 'range') {
+        const first = slices[loopRange.from], last = slices[loopRange.to];
+        setStatus(loopRange.kind === 'page' ? 'statusLoopingPage' : 'statusLoopingLink',
+                  { page: first.page || '', a: first.part || loopRange.from + 1, b: last.part || loopRange.to + 1, range });
+    }
+    else if (currentSlice.id === 'Remaining') setStatus('statusLoopingRest', { range });
+    else if (currentSlice.page) setStatus('statusLoopingPart', { page: currentSlice.page, part: currentSlice.part, range });
+    else if (currentSlice.a1) setStatus('statusLoopingAyah', { n: currentSlice.a1, total: slices[slices.length - 1].a2 || slices.length, range });
     else setStatus('statusLoopingAyah', { n: currentSlice.id, total: slices.length, range });
     
     prevBtn.disabled = currentSliceIndex === 0;
@@ -993,3 +1094,99 @@ window.addEventListener('ayah:saved', () => {
         } catch (err) { console.error("Saved surahs upload failed:", err); }
     }, 800);
 });
+
+// ==========================================
+// SPLIT BY THE 15-LINE MUSHAF (library surahs only)
+// ==========================================
+(function setupSplit() {
+    const modal = document.getElementById('splitModal');
+    if (!modal || !window.AL_SPLIT) return;
+    const $ = (id) => document.getElementById(id);
+    const rk = urlParams.get('rk');
+    const surah = Number(urlParams.get('n')) || Number(((urlParams.get('audio') || '').match(/\/(\d{1,3})\.mp3$/) || [])[1]);
+    const canSplit = !!(rk && window.AL_SPLIT.RECITERS[rk] && surah >= 1 && surah <= 114 && passedTitle);
+    const onMushafRecording = window.AL_SPLIT.isQdc(urlParams.get('audio'));
+    if (!canSplit) return;
+
+    const splitBtn = $('splitBtn'), starter = $('splitStarter');
+    function paintEntry() {
+        splitBtn.hidden = false;
+        starter.hidden = slices.length > 0;
+    }
+    window.addEventListener('ayah:cuts', paintEntry);
+    paintEntry();
+
+    const form = modal.querySelector('form');
+    const mode = () => (form.querySelector('input[name="splitMode"]:checked') || {}).value || 'pages';
+    function paintForm() {
+        $('keepWholeRow').hidden = mode() !== 'pages';
+        $('splitLede').textContent = t('splitLede', { title: passedTitle });
+        const note = $('splitNote');
+        const msgs = [];
+        if (!onMushafRecording) msgs.push(t('splitSwitchNote', { reciter: t('rec_' + rk) }));
+        if (slices.length && onMushafRecording) msgs.push(t('splitReplace', { n: slices.length }));
+        note.hidden = !msgs.length;
+        note.querySelector('span').textContent = msgs.join(' ');
+    }
+    form.addEventListener('change', paintForm);
+
+    function open() {
+        $('splitError').hidden = true;
+        paintForm();
+        modal.classList.add('show');
+        setTimeout(() => (form.querySelector('input[name="splitMode"]:checked')).focus(), 60);
+    }
+    const close = () => modal.classList.remove('show');
+    splitBtn.addEventListener('click', open);
+    starter.addEventListener('click', open);
+    $('closeSplitBtn').addEventListener('click', close);
+    $('cancelSplitBtn').addEventListener('click', close);
+    modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+    window.addEventListener('ayah:lang', () => { if (modal.classList.contains('show')) paintForm(); });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const go = $('doSplitBtn'), err = $('splitError');
+        err.hidden = true;
+        go.setAttribute('aria-busy', 'true');
+        go.querySelector('span').textContent = t('splitLoading');
+        go.querySelector('i').className = 'ph-bold ph-circle-notch';
+        try {
+            const result = await window.AL_SPLIT.split(rk, surah, mode(), $('keepWhole').checked);
+            const parts = sanitizeSlices(result.parts) || [];
+            if (!parts.length) throw new Error('empty');
+            const pages = new Set(parts.map(p => p.page).filter(Boolean)).size;
+
+            if (onMushafRecording) {
+                // Already on the matching recording: replace the cuts here
+                isLooping = false; clearTimeout(loopTimeout); loopTimeout = null; video.pause(); setLoopButton(false);
+                slices = parts; lastCutTime = parts[parts.length - 1].end;
+                renderSlices(); await saveCutsToPhone();
+                close();
+                setStatus(pages ? 'splitDone' : 'splitDoneAyahs', { n: parts.length, p: pages });
+            } else {
+                // Switch to Quran.com's recording (the timings belong to it). Old cuts stay with the old recording.
+                const audio = window.AL_SPLIT.isQdc(result.audioUrl) ? result.audioUrl : window.AL_SPLIT.qdcUrl(rk, surah);
+                const key = `ayahLooper_${passedTitle.replace(/\s+/g, '_')}__${rk}__qdc`;
+                localStorage.setItem(key, JSON.stringify(parts));
+                if (window.currentUser && window.db) {
+                    try {
+                        await setDoc(doc(window.db, "users", window.currentUser.uid, "cuts", key),
+                            { savedSlices: parts, savedLastTime: parts[parts.length - 1].end });
+                    } catch (cloudErr) { console.error("Cloud save failed:", cloudErr); }
+                }
+                const q = new URLSearchParams(location.search);
+                q.set('audio', audio); q.set('split', 'done');
+                location.href = 'index.html?' + q.toString();
+                return;
+            }
+        } catch (ex) {
+            console.error('Split failed:', ex);
+            err.textContent = t('splitFail');
+            err.hidden = false;
+        }
+        go.removeAttribute('aria-busy');
+        go.querySelector('span').textContent = t('splitGo');
+        go.querySelector('i').className = 'ph-bold ph-rows';
+    });
+})();

@@ -2,7 +2,7 @@
 <html lang="en" data-theme="coffee">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' blob: https:; connect-src 'self' https://*.googleapis.com https://api.alquran.cloud https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://fonts.googleapis.com https://fonts.gstatic.com https://www.gstatic.com; frame-src https://ayah-looper-8563b.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' blob: https:; connect-src 'self' https://*.googleapis.com https://api.alquran.cloud https://api.quran.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://fonts.googleapis.com https://fonts.gstatic.com https://www.gstatic.com; frame-src https://ayah-looper-8563b.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Ayah Looper — cut and loop Quran ayahs for Hifz</title>
@@ -72,8 +72,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=25">
-    <link rel="stylesheet" href="icons/icons.css?v=25">
+    <link rel="stylesheet" href="styles.css?v=27">
+    <link rel="stylesheet" href="icons/icons.css?v=26">
 
     <style>
 /* ================= PLAYER PAGE ================= */
@@ -200,6 +200,63 @@ video { display: block; width: 100%; max-height: 62vh; background: #000; object-
 .cuts-empty kbd { font: 600 .8rem var(--font-ui); background: var(--raised); border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; color: var(--text-main); }
 .cuts-foot { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
 .cuts-foot .action-btn { flex: 1; height: 38px; font-size: .85rem; background: transparent; }
+
+/* Split: header button, starter, page groups, link loops */
+.cuts-head-end { display: inline-flex; align-items: center; gap: 10px; }
+.split-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; color: var(--primary); font-weight: 600; font-size: .82rem; }
+.split-btn:hover { background: var(--primary-soft); }
+.split-starter { display: flex; align-items: center; gap: 14px; width: 100%; margin: 4px 0 10px; padding: 16px; border-radius: var(--r-md); border: 1px solid var(--line-strong); text-align: start;
+  background: radial-gradient(120% 140% at 0% 0%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 70%), var(--bg-color); color: var(--text-main); }
+.split-starter:hover { border-color: var(--primary); }
+.split-starter strong { display: block; font-size: 1rem; margin-bottom: 2px; }
+.split-starter span span { display: block; font-size: .84rem; color: var(--text-muted); line-height: 1.4; }
+.split-starter-icon { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--primary); color: var(--on-primary); font-size: 1.4rem; }
+.page-group { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 14px 6px 6px; margin-top: 4px; border-top: 1px solid var(--line); }
+.page-group:first-child { border-top: 0; margin-top: 0; padding-top: 4px; }
+.page-name { font: 400 1.1rem/1.2 var(--font-display); color: var(--primary); }
+.link-chips { display: inline-flex; gap: 6px; }
+.link-chip { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--text-main); font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.link-chip i { color: var(--primary); font-size: .9rem; }
+.link-chip:hover { border-color: var(--line-strong); }
+.link-chip.is-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.link-chip.is-active i { color: var(--accent); }
+.cut-item.is-part .cut-meta strong { font-size: .92rem; }
+.cut-lines { display: block; font-size: .78rem; color: var(--text-muted); }
+.cut-item.is-part .tc { font-size: .72rem; opacity: .75; }
+
+/* Split window */
+.split-sheet { max-width: 480px; }
+.split-options { display: grid; gap: 10px; margin: 4px 0 14px; }
+.split-option { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: var(--r-md); border: 1px solid var(--line); cursor: pointer; transition: border-color .2s, background .2s; }
+.split-option:hover { border-color: var(--line-strong); }
+.split-option input { position: absolute; opacity: 0; pointer-events: none; }
+.split-option:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); }
+.split-option:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.split-icon { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--raised); color: var(--primary); font-size: 1.25rem; }
+.split-option:has(input:checked) .split-icon { background: var(--primary); color: var(--on-primary); }
+.split-text { flex: 1; min-width: 0; }
+.split-text strong { display: block; margin-bottom: 2px; }
+.split-text span { display: block; font-size: .84rem; color: var(--text-muted); line-height: 1.4; }
+/* tiny Mushaf page: three bands of five lines */
+.split-diagram { flex: none; width: 34px; height: 46px; padding: 4px; border-radius: 4px; border: 1px solid var(--line-strong); display: grid; gap: 3px; background: var(--bg-color); }
+.split-diagram i { display: block; border-radius: 2px; background: repeating-linear-gradient(to bottom, var(--text-muted) 0 1px, transparent 1px 2.6px); opacity: .55; }
+.split-option:has(input:checked) .split-diagram i:first-child { background: repeating-linear-gradient(to bottom, var(--primary) 0 1px, transparent 1px 2.6px); opacity: 1; }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 4px; border-top: 1px solid var(--line); cursor: pointer; }
+.switch-row strong { display: block; font-size: .92rem; }
+.switch-row span span { display: block; font-size: .8rem; color: var(--text-muted); line-height: 1.4; }
+.switch-row input { position: absolute; opacity: 0; }
+.switch { flex: none; position: relative; width: 44px; height: 26px; border-radius: 999px; background: var(--raised); border: 1px solid var(--line-strong); transition: background .2s; }
+.switch::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--text-muted); transition: transform .2s var(--ease), background .2s; }
+.switch-row input:checked + .switch { background: var(--primary); border-color: transparent; }
+.switch-row input:checked + .switch::after { background: var(--on-primary); transform: translateX(18px); }
+[dir="rtl"] .switch-row input:checked + .switch::after { transform: translateX(-18px); }
+.switch-row input:focus-visible + .switch { outline: 2px solid var(--primary); outline-offset: 2px; }
+.split-note { display: flex; gap: 8px; align-items: flex-start; font-size: .82rem; color: var(--text-muted); margin-top: 6px; line-height: 1.45; }
+.split-note i { color: var(--primary); margin-top: 2px; }
+.split-error { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: color-mix(in oklab, var(--danger) 14%, transparent); color: var(--text-main); font-size: .86rem; }
+#doSplitBtn[aria-busy="true"] { opacity: .75; pointer-events: none; }
+#doSplitBtn[aria-busy="true"] i { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
 /* Edit modal */
 .tune { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 22px; }
@@ -408,10 +465,17 @@ video { display: block; width: 100%; max-height: 62vh; background: #000; object-
                     <aside class="cuts-sidebar" aria-label="Your ayahs">
                         <div class="cuts-head">
                             <h3 data-i18n="yourAyahs">Your ayahs</h3>
-                            <span id="cutCount"></span>
+                            <span class="cuts-head-end">
+                                <span id="cutCount"></span>
+                                <button type="button" id="splitBtn" class="split-btn" hidden><i class="ph-bold ph-rows"></i> <span data-i18n="splitBtn">Split</span></button>
+                            </span>
                         </div>
                         <div id="cutsContainer">
                             <div class="cuts-empty" id="cutsEmpty" data-i18n-html="cutsEmpty">Each cut you make becomes an ayah here. Press <kbd>C</kbd> while it plays to mark where an ayah ends.</div>
+                            <button type="button" id="splitStarter" class="split-starter" hidden>
+                                <span class="split-starter-icon"><i class="ph-fill ph-book-open-text"></i></span>
+                                <span><strong data-i18n="splitStarterTitle">Split into Mushaf pages</strong><span data-i18n="splitStarterText">Each page in 3 parts, ready to loop. No cutting needed.</span></span>
+                            </button>
                             <ul id="sliceList"></ul>
                         </div>
                         <div class="cuts-foot">
@@ -523,6 +587,37 @@ video { display: block; width: 100%; max-height: 62vh; background: #000; object-
         </div>
     </div>
 
+    <div id="splitModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="splitTitle">
+        <form class="modal-content split-sheet" novalidate>
+            <button class="close-modal" id="closeSplitBtn" type="button" aria-label="Close" data-i18n-aria="close"><i class="ph ph-x"></i></button>
+            <h3 id="splitTitle" data-i18n="splitTitle">Split this surah</h3>
+            <p class="modal-lede" id="splitLede"></p>
+            <div class="split-options" role="radiogroup">
+                <label class="split-option">
+                    <input type="radio" name="splitMode" value="pages" checked>
+                    <span class="split-icon"><i class="ph-fill ph-book-open-text"></i></span>
+                    <span class="split-text"><strong data-i18n="splitPages">Mushaf pages in thirds</strong><span data-i18n="splitPagesDesc">Each page of the 15-line Mushaf in 3 parts: lines 1–5, 6–10 and 11–15.</span></span>
+                    <span class="split-diagram" aria-hidden="true"><i></i><i></i><i></i></span>
+                </label>
+                <label class="split-option">
+                    <input type="radio" name="splitMode" value="ayahs">
+                    <span class="split-icon"><i class="ph-bold ph-list-numbers"></i></span>
+                    <span class="split-text"><strong data-i18n="splitAyahs">One cut per ayah</strong><span data-i18n="splitAyahsDesc">Every ayah as its own cut, numbered like the Mushaf.</span></span>
+                </label>
+            </div>
+            <label class="switch-row" id="keepWholeRow">
+                <span><strong data-i18n="keepWhole">Keep whole ayahs</strong><span data-i18n="keepWholeHint">A part ends at the nearest ayah end, never in the middle of an ayah.</span></span>
+                <input type="checkbox" id="keepWhole" checked><span class="switch" aria-hidden="true"></span>
+            </label>
+            <p class="split-note" id="splitNote" hidden><i class="ph ph-info"></i> <span></span></p>
+            <p class="split-error" id="splitError" role="alert" hidden></p>
+            <div class="dialog-actions">
+                <button type="button" class="action-btn" id="cancelSplitBtn" data-i18n="cancel">Cancel</button>
+                <button type="submit" class="action-btn primary" id="doSplitBtn"><i class="ph-bold ph-rows"></i> <span data-i18n="splitGo">Split surah</span></button>
+            </div>
+        </form>
+    </div>
+
     <div id="keepModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="keepTitle">
         <div class="modal-content">
             <button class="close-modal" id="closeKeepBtn" type="button" aria-label="Close" data-i18n-aria="close"><i class="ph ph-x"></i></button>
@@ -567,10 +662,11 @@ video { display: block; width: 100%; max-height: 62vh; background: #000; object-
         </div>
     </div>
 
-    <script src="i18n.js?v=26"></script>
-    <script src="saved.js?v=25"></script>
-    <script src="player.js?v=25"></script>
+    <script src="i18n.js?v=28"></script>
+    <script src="saved.js?v=26"></script>
+    <script src="mushaf-split.js?v=26"></script>
+    <script src="player.js?v=26"></script>
 
-    <script type="module" src="app.js?v=25"></script>
+    <script type="module" src="app.js?v=27"></script>
 </body>
 </html>

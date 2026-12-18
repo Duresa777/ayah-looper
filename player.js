@@ -59,6 +59,7 @@
         // https://download.quranicaudio.com/quran/<one of our reciters>/<001–114>.mp3
         function isLibraryAudio(url) {
             const m = /^https:\/\/download\.quranicaudio\.com\/quran\/([a-z0-9_-]+)\/(\d{3})\.mp3$/.exec(url || '');
+            if (window.AL_SPLIT && window.AL_SPLIT.isQdc(url)) return true;   // Quran.com recording used for Mushaf splitting
             return !!m && window.AL_SAVED.RECITERS.some(r => r.folder === m[1]) && +m[2] >= 1 && +m[2] <= 114;
         }
         const params = new URLSearchParams(location.search);
@@ -136,7 +137,9 @@
             $('displayReciter').hidden = true;
         }
         function goTo(rk) {
-            const q = new URLSearchParams({ audio: S.audioFor(rk, current.number), title: current.title, reciter: t('rec_' + rk), rk, ar: current.ar, n: current.number });
+            // stay on the same kind of recording (Quran.com's, if this surah was split by Mushaf page)
+            const mushaf = window.AL_SPLIT && window.AL_SPLIT.isQdc(current.audio);
+            const q = new URLSearchParams({ audio: mushaf ? window.AL_SPLIT.qdcUrl(rk, current.number) : S.audioFor(rk, current.number), title: current.title, reciter: t('rec_' + rk), rk, ar: current.ar, n: current.number });
             location.href = 'index.html?' + q.toString();
         }
         let pendingRk = null;
