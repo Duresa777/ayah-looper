@@ -246,7 +246,8 @@ let currentFileKey = 'savedQuranCuts_default';
 // Auto-detect if we loaded a Surah from the library on page load
 const urlParams = new URLSearchParams(window.location.search);
 const passedTitle = urlParams.get('title');
-const passedReciter = urlParams.get('rk');
+const passedRecording = window.AL_SAVED && window.AL_SAVED.findRecording(urlParams.get('audio'));
+const passedReciter = passedRecording ? passedRecording.rk : null;   // always the reciter actually playing
 // Cuts made before cuts were kept per reciter lived under the title alone
 let legacyFileKey = null;
 if (passedTitle) {
@@ -261,7 +262,7 @@ if (passedTitle) {
 const migratedFlag = () => legacyFileKey ? legacyFileKey.replace('ayahLooper_', 'ayahLooper_migrated_') : null;
 
 // Lets the page ask how many cuts this recitation has (used before switching reciter)
-window.AL_CUTS = { count: () => slices.length, key: () => currentFileKey };
+window.AL_CUTS = { count: () => slices.length, key: () => currentFileKey, hasPages: () => slices.some(s => s.page) };
 
 async function saveCutsToPhone() {
     // Still save locally for offline use
@@ -1134,10 +1135,11 @@ window.addEventListener('ayah:saved', () => {
     const modal = document.getElementById('splitModal');
     if (!modal || !window.AL_SPLIT) return;
     const $ = (id) => document.getElementById(id);
-    const rk = urlParams.get('rk');
-    const surah = Number(urlParams.get('n')) || Number(((urlParams.get('audio') || '').match(/\/(\d{1,3})\.mp3$/) || [])[1]);
-    const canSplit = !!(rk && window.AL_SPLIT.RECITERS[rk] && surah >= 1 && surah <= 114 && passedTitle);
-    const onMushafRecording = window.AL_SPLIT.isQdc(urlParams.get('audio'));
+    // reciter and surah come from the recording itself, so they always agree with what is playing
+    const rec = window.AL_SAVED && window.AL_SAVED.findRecording(urlParams.get('audio'));
+    const rk = rec ? rec.rk : null, surah = rec ? rec.n : 0;
+    const canSplit = !!(rk && window.AL_SPLIT.canSplit(rk) && passedTitle);
+    const onMushafRecording = window.AL_SPLIT.isTimed(urlParams.get('audio'));
     if (!canSplit) return;
 
     const splitBtn = $('splitBtn'), starter = $('splitStarter');
@@ -1198,8 +1200,8 @@ window.addEventListener('ayah:saved', () => {
                 setStatus(pages ? 'splitDone' : 'splitDoneAyahs', { n: parts.length, p: pages });
             } else {
                 // Switch to Quran.com's recording (the timings belong to it). Old cuts stay with the old recording.
-                const audio = window.AL_SPLIT.isQdc(result.audioUrl) ? result.audioUrl : window.AL_SPLIT.qdcUrl(rk, surah);
-                const key = `ayahLooper_${passedTitle.replace(/\s+/g, '_')}__${rk}__qdc`;
+                const audio = window.AL_SPLIT.isTimed(result.audioUrl) ? result.audioUrl : window.AL_SPLIT.qdcUrl(rk, surah);
+                const key = `ayahLooper_${passedTitle.replace(/\s+/g, '_')}__${rk}${window.AL_SPLIT.isQdc(audio) ? '__qdc' : ''}`;
                 localStorage.setItem(key, JSON.stringify(parts));
                 if (window.currentUser && window.db) {
                     try {
@@ -1214,7 +1216,7 @@ window.addEventListener('ayah:saved', () => {
             }
         } catch (ex) {
             console.error('Split failed:', ex);
-            err.textContent = t('splitFail');
+            err.textContent = t(ex && ex.message === 'mismatch' ? 'splitMismatch' : 'splitFail');
             err.hidden = false;
         }
         go.removeAttribute('aria-busy');

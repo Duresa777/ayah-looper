@@ -1,7 +1,7 @@
 // "What's new" card: shown once to people who used Ayah Looper before this update.
 // First-time visitors never see it (everything is new to them).
 (() => {
-    const UPDATE = '2026-12-mushaf-pages';           // change this for the next update's card
+    const UPDATE = '2026-12-reciters';           // change this for the next update's card
     const KEY = 'ayah_seen_update';
     let store;
     try { store = window.localStorage; } catch (e) { return; }
@@ -30,6 +30,7 @@
                 <button class="wn-x" data-i18n-aria="wnClose"><i class="ph ph-x"></i></button>
             </div>
             <ul class="wn-list">
+                <li><i class="ph ph-microphone-stage"></i><span data-i18n-html="wn0"></span></li>
                 <li><i class="ph ph-book-open-text"></i><span data-i18n-html="wn1"></span></li>
                 <li><i class="ph ph-waveform"></i><span data-i18n-html="wn2"></span></li>
                 <li><i class="ph ph-list-numbers"></i><span data-i18n-html="wn3"></span></li>

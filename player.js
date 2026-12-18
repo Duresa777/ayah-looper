@@ -140,18 +140,14 @@
         }
 
         // From the library: index.html?audio=…&title=…&reciter=…&ar=…
-        // Only real recitations from the library may be opened by a link:
-        // https://download.quranicaudio.com/quran/<one of our reciters>/<001–114>.mp3
-        function isLibraryAudio(url) {
-            const m = /^https:\/\/download\.quranicaudio\.com\/quran\/([a-z0-9_-]+)\/(\d{3})\.mp3$/.exec(url || '');
-            if (window.AL_SPLIT && window.AL_SPLIT.isQdc(url)) return true;   // Quran.com recording used for Mushaf splitting
-            return !!m && window.AL_SAVED.RECITERS.some(r => r.folder === m[1]) && +m[2] >= 1 && +m[2] <= 114;
-        }
+        // Only our reciters' real recordings (exact addresses from the list in saved.js) may be opened by a link
+        function isLibraryAudio(url) { return !!window.AL_SAVED.findRecording(url); }
         const params = new URLSearchParams(location.search);
         const audio = params.get('audio');
-        if (audio && isLibraryAudio(audio)) {
+        const found = audio ? window.AL_SAVED.findRecording(audio) : null;   // { rk, n } of the recording playing
+        if (found) {
             const title = (params.get('title') || 'Surah').replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, '').slice(0, 40);
-            const rk = params.get('rk'), rName = params.get('reciter');
+            const rk = found.rk, rName = params.get('reciter');
             const reciterName = () => (rk && t('rec_' + rk) !== 'rec_' + rk) ? t('rec_' + rk) : rName;
             showAudio(title, rName || rk ? () => t('recitedBy', { name: reciterName() }) : null, params.get('ar'));
             document.querySelector('.file-upload-wrapper').style.display = 'none';
@@ -185,9 +181,9 @@
         // ---------- Save this surah ----------
         const S = window.AL_SAVED;
         let current = null;
-        if (audio && isLibraryAudio(audio)) {
-            current = { audio, title: params.get('title') || 'Surah', reciter: params.get('reciter') || '', rk: params.get('rk') || '',
-                        ar: params.get('ar') || '', number: Number(params.get('n')) || Number((audio.match(/\/(\d{3})\.mp3/) || [])[1]) || null };
+        if (found) {
+            current = { audio, title: params.get('title') || 'Surah', reciter: params.get('reciter') || '', rk: found.rk,
+                        ar: params.get('ar') || '', number: found.n };
             current.id = S.idFor(current);
             $('saveSurahBtn').hidden = false;
             S.touch(current.id);
@@ -223,7 +219,9 @@
         }
         function goTo(rk) {
             // stay on the same kind of recording (Quran.com's, if this surah was split by Mushaf page)
-            const mushaf = window.AL_SPLIT && window.AL_SPLIT.isQdc(current.audio);
+            // a split surah (Mushaf parts) opens on the other reciter's timed recording too
+            const split = window.AL_CUTS && window.AL_CUTS.hasPages && window.AL_CUTS.hasPages();
+            const mushaf = window.AL_SPLIT && (window.AL_SPLIT.isQdc(current.audio) || (split && window.AL_SPLIT.isTimed(current.audio)));
             const q = new URLSearchParams({ audio: mushaf ? window.AL_SPLIT.qdcUrl(rk, current.number) : S.audioFor(rk, current.number), title: current.title, reciter: t('rec_' + rk), rk, ar: current.ar, n: current.number });
             location.href = 'index.html?' + q.toString();
         }

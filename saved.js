@@ -35,19 +35,44 @@
     try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
     if (!silent) window.dispatchEvent(new CustomEvent('ayah:saved', { detail: d }));
   }
-  const isMushaf = (item) => /^https:\/\/download\.quranicaudio\.com\/qdc\//.test(item && item.audio || '');
+  // ---------- Reciters: the one list the whole site uses ----------
+  // id: Quran.com reciter id (its ayah and word timings power "Split into Mushaf pages").
+  // timed(n): the recording those timings belong to. plain(n): the library recording, when it is a
+  // different file (only the first three reciters, whose older recordings people already cut).
+  const QA = 'https://download.quranicaudio.com/';
+  const p3 = (n) => String(n).padStart(3, '0');
+  const RECITERS = [
+    { rk: 'alafasy',    id: 7,   plain: n => `${QA}quran/mishaari_raashid_al_3afaasee/${p3(n)}.mp3`,   timed: n => `${QA}qdc/mishari_al_afasy/murattal/${n}.mp3` },
+    { rk: 'minshawi',   id: 9,   plain: n => `${QA}quran/muhammad_siddeeq_al-minshaawee/${p3(n)}.mp3`, timed: n => `${QA}qdc/siddiq_minshawi/murattal/${n}.mp3` },
+    { rk: 'husary',     id: 6,   plain: n => `${QA}quran/mahmood_khaleel_al-husaree/${p3(n)}.mp3`,     timed: n => `${QA}qdc/khalil_al_husary/murattal/${n}.mp3` },
+    { rk: 'dosari',     id: 97,  timed: n => `${QA}quran/yasser_ad-dussary//${p3(n)}.mp3` },
+    { rk: 'abdulbasit', id: 2,   timed: n => `${QA}qdc/abdul_baset/murattal/${n}.mp3` },
+    { rk: 'abdulbasitm', id: 1,  timed: n => `${QA}qdc/abdul_baset/mujawwad/${n}.mp3` },
+    { rk: 'sudais',     id: 3,   timed: n => `${QA}qdc/abdurrahmaan_as_sudais/murattal/${n}.mp3` },
+    { rk: 'shuraim',    id: 10,  timed: n => `${QA}qdc/saud_ash-shuraym/murattal/${p3(n)}.mp3` },
+    { rk: 'shatri',     id: 4,   timed: n => `${QA}qdc/abu_bakr_shatri/murattal/${n}.mp3` },
+    { rk: 'rifai',      id: 5,   timed: n => `${QA}qdc/hani_ar_rifai/murattal/${n}.mp3` },
+    { rk: 'tunaiji',    id: 161, timed: n => `${QA}qdc/khalifah_taniji/murattal/${n}.mp3` }
+  ];
+  const byRk = (rk) => RECITERS.find(x => x.rk === rk);
+  const okN = (n) => Number.isInteger(+n) && +n >= 1 && +n <= 114;
+  const audioFor = (rk, n) => { const r = byRk(rk); return r && okN(n) ? (r.plain || r.timed)(+n) : null; };
+  const timedFor = (rk, n) => { const r = byRk(rk); return r && okN(n) ? r.timed(+n) : null; };
+  // Which of our recordings is this address? Exact matches only — nothing else may be opened by a link.
+  function findRecording(url) {
+    const m = /\/0*(\d{1,3})\.mp3$/.exec(typeof url === 'string' ? url : '');
+    if (!m || !okN(m[1])) return null;
+    const n = +m[1];
+    for (const r of RECITERS) {
+      if (r.timed(n) === url) return { rk: r.rk, n, timed: true, separate: !!r.plain };
+      if (r.plain && r.plain(n) === url) return { rk: r.rk, n, timed: false, separate: true };
+    }
+    return null;
+  }
+  // "Mushaf" copy: a timed recording kept apart from the library one (only for the first three reciters)
+  const isMushaf = (item) => { const f = findRecording(item && item.audio); return !!(f && f.timed && f.separate); };
   const idFor = (item) => item.id || ((item.rk || 'file') + (isMushaf(item) ? '.mushaf' : '') + ':' + (item.number || item.title));
 
-  // Reciters offered in the library and in the player's switcher
-  const RECITERS = [
-    { rk: 'alafasy',  folder: 'mishaari_raashid_al_3afaasee' },
-    { rk: 'minshawi', folder: 'muhammad_siddeeq_al-minshaawee' },
-    { rk: 'husary',   folder: 'mahmood_khaleel_al-husaree' }
-  ];
-  const audioFor = (rk, number) => {
-    const r = RECITERS.find(x => x.rk === rk);
-    return r ? `https://download.quranicaudio.com/quran/${r.folder}/${String(number).padStart(3, '0')}.mp3` : null;
-  };
   const reciterName = (item) => (item.rk && t('rec_' + item.rk) !== 'rec_' + item.rk) ? t('rec_' + item.rk) : (item.reciter || '');
   // Cuts are stored per reciter ("ayahLooper_Al-Mulk__alafasy"); older cuts used the title alone
   const cutsKey = (item) => 'ayahLooper_' + String(item.title).replace(/\s+/g, '_') + (item.rk ? '__' + item.rk : '') + (isMushaf(item) ? '__qdc' : '');
@@ -96,7 +121,7 @@
         const s = JSON.parse(raw); return Array.isArray(s) ? s.length : 0;
       } catch (e) { return 0; }
     },
-    RECITERS, audioFor, reciterName, cutsKey, defaultName,
+    RECITERS, audioFor, timedFor, findRecording, reciterName, cutsKey, defaultName,
     rename(id, name) {
       const d = read(); const it = d.items.find(i => i.id === id); if (!it) return;
       const clean = String(name || '').trim().slice(0, 80);

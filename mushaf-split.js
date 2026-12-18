@@ -11,12 +11,9 @@
    ========================================================= */
 (function () {
   const API = 'https://api.quran.com/api/v4';
-  // Quran.com reciter ids and folders for the library's three reciters
-  const RECITERS = {
-    alafasy:  { id: 7, folder: 'mishari_al_afasy' },
-    husary:   { id: 6, folder: 'khalil_al_husary' },
-    minshawi: { id: 9, folder: 'siddiq_minshawi' }
-  };
+  // Reciters (Quran.com ids and recordings) come from the shared list in saved.js
+  const S = () => window.AL_SAVED;
+  const recOf = (rk) => (S() && S().RECITERS.find(r => r.rk === rk)) || null;
   const THIRDS = [[1, 5], [6, 10], [11, 15]];
 
   const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : NaN);
@@ -30,7 +27,7 @@
 
   // ---------- timings for one recording ----------
   async function loadTimings(rk, surah) {
-    const r = RECITERS[rk];
+    const r = recOf(rk);
     if (!r) throw new Error('unknown reciter');
     const data = await getJSON(`${API}/chapter_recitations/${r.id}/${surah}?segments=true`);
     const f = data && data.audio_file;
@@ -48,6 +45,8 @@
     });
     verses.sort((a, b) => a.n - b.n);
     if (!verses.length) throw new Error('no timings');
+    // the timings must belong to the recording we play, and to no other address
+    if (f.audio_url !== r.timed(surah)) throw new Error('unknown recording');
     return { audioUrl: f.audio_url, verses };
   }
 
@@ -126,8 +125,28 @@
   }
 
   // Public: fetch everything and split. mode: 'pages' | 'ayahs'
+  // The recording's real length must match the timings, or every cut would land in the wrong place.
+  // (Quran.com's Abdul Basit Murattal Al-Baqara, for one, runs 17 minutes past its timings.)
+  function lengthOf(url) {
+    return new Promise((resolve) => {
+      const a = new Audio(); a.preload = 'metadata';
+      const done = (v) => { clearTimeout(timer); a.removeAttribute('src'); try { a.load(); } catch (e) {} resolve(v); };
+      const timer = setTimeout(() => done(NaN), 20000);
+      a.onloadedmetadata = () => done(a.duration);
+      a.onerror = () => done(NaN);
+      a.src = url;
+    });
+  }
+  async function checkLength(timings) {
+    const last = timings.verses[timings.verses.length - 1].to / 1000;
+    const len = await lengthOf(timings.audioUrl);
+    if (!Number.isFinite(len)) return;                     // can't tell (offline, slow): the timings still match by address
+    if (Math.abs(len - last) > Math.max(5, last * 0.02)) throw new Error('mismatch');
+  }
+
   async function split(rk, surah, mode, keepWhole) {
     const timings = await loadTimings(rk, surah);
+    await checkLength(timings);
     let parts;
     if (mode === 'ayahs') parts = byAyah(timings);
     else parts = byPageThirds(timings, await loadWords(surah), keepWhole !== false);
@@ -135,10 +154,13 @@
     return { audioUrl: timings.audioUrl, parts };
   }
 
-  // Quran.com recordings the player is allowed to open
-  const QDC_RE = /^https:\/\/download\.quranicaudio\.com\/qdc\/(mishari_al_afasy|khalil_al_husary|siddiq_minshawi)\/murattal\/(\d{1,3})\.mp3$/;
-  function isQdc(url) { const m = QDC_RE.exec(url || ''); return !!m && +m[2] >= 1 && +m[2] <= 114; }
-  function qdcUrl(rk, surah) { const r = RECITERS[rk]; return r ? `https://download.quranicaudio.com/qdc/${r.folder}/murattal/${surah}.mp3` : null; }
+  // Is this one of our timed recordings? isQdc: a timed copy kept apart from the library recording
+  // (cuts on it are stored separately). isTimed: any recording the timings belong to.
+  const found = (url) => S() ? S().findRecording(url) : null;
+  function isQdc(url) { const f = found(url); return !!(f && f.timed && f.separate); }
+  function isTimed(url) { const f = found(url); return !!(f && f.timed); }
+  function qdcUrl(rk, surah) { return S() ? S().timedFor(rk, surah) : null; }
+  const canSplit = (rk) => !!recOf(rk);
 
-  window.AL_SPLIT = { split, isQdc, qdcUrl, RECITERS, _byPageThirds: byPageThirds, _byAyah: byAyah };
+  window.AL_SPLIT = { split, isQdc, isTimed, qdcUrl, canSplit, _byPageThirds: byPageThirds, _byAyah: byAyah };
 })();

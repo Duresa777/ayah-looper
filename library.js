@@ -5,8 +5,17 @@
         const STAR = '<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,3 63.6,17.1 83.2,16.8 82.9,36.4 97,50 82.9,63.6 83.2,83.2 63.6,82.9 50,97 36.4,82.9 16.8,83.2 17.1,63.6 3,50 17.1,36.4 16.8,16.8 36.4,17.1"/></svg>';
         let surahs = [];
 
-        // Remember the reciter between visits
-        const saved = localStorage.getItem('ayah_reciter');
+        // Reciter choices come from the one shared list (saved.js)
+        reciter.textContent = '';
+        window.AL_SAVED.RECITERS.forEach(r => {
+            const o = document.createElement('option');
+            o.value = r.rk; o.dataset.key = r.rk; o.dataset.i18n = 'rec_' + r.rk; o.textContent = window.AL_I18N.t('rec_' + r.rk);
+            reciter.append(o);
+        });
+        // Remember the reciter between visits (older visits stored the recording folder)
+        const OLD = { mishaari_raashid_al_3afaasee: 'alafasy', 'muhammad_siddeeq_al-minshaawee': 'minshawi', 'mahmood_khaleel_al-husaree': 'husary' };
+        let saved = null; try { saved = localStorage.getItem('ayah_reciter'); } catch (e) {}
+        saved = OLD[saved] || saved;
         if (saved && [...reciter.options].some(o => o.value === saved)) reciter.value = saved;
 
         const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -16,16 +25,14 @@
         const arName = (s) => s.name.replace(/^سُورَةُ\s*/, '');
 
         function linkFor(s) {
-            const opt = reciter.options[reciter.selectedIndex];
-            const audio = `https://download.quranicaudio.com/quran/${reciter.value}/${String(s.number).padStart(3, '0')}.mp3`;
-            const q = new URLSearchParams({ audio, title: s.englishName, reciter: t('rec_' + opt.dataset.key), rk: opt.dataset.key, ar: arName(s), n: s.number });
+            const rk = reciter.value, audio = window.AL_SAVED.audioFor(rk, s.number);
+            const q = new URLSearchParams({ audio, title: s.englishName, reciter: t('rec_' + rk), rk, ar: arName(s), n: s.number });
             return 'index.html?' + q.toString();
         }
 
         function itemFor(s) {
-            const opt = reciter.options[reciter.selectedIndex];
-            const it = { audio: `https://download.quranicaudio.com/quran/${reciter.value}/${String(s.number).padStart(3, '0')}.mp3`,
-                         title: s.englishName, reciter: opt.text, rk: opt.dataset.key, ar: arName(s), number: s.number };
+            const rk = reciter.value;
+            const it = { audio: window.AL_SAVED.audioFor(rk, s.number), title: s.englishName, reciter: t('rec_' + rk), rk, ar: arName(s), number: s.number };
             it.id = window.AL_SAVED.idFor(it);
             return it;
         }
@@ -129,7 +136,7 @@
         }
 
         search.addEventListener('input', render);
-        reciter.addEventListener('change', () => { localStorage.setItem('ayah_reciter', reciter.value); if (surahs.length) render(); });
+        reciter.addEventListener('change', () => { try { localStorage.setItem('ayah_reciter', reciter.value); } catch (e) {} if (surahs.length) render(); });
 
         window.AL_I18N.apply();
         window.addEventListener('ayah:lang', () => { if (surahs.length) render(); });
