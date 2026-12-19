@@ -1,3 +1,4 @@
+/*! Ayah Looper — © 2026 Duresa Haji. All rights reserved. https://ayahloop.com — see LICENSE */
 (() => {
         const t = window.AL_I18N.t;
         if (matchMedia('(hover: none)').matches) document.getElementById('cutsEmpty').setAttribute('data-i18n-html', 'cutsEmptyTouch');

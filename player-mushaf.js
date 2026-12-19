@@ -1,3 +1,4 @@
+/*! Ayah Looper — © 2026 Duresa Haji. All rights reserved. https://ayahloop.com — see LICENSE */
 /* =========================================================
    The Mushaf inside the player.
    "Mushaf" opens the page you're looping; the player folds into a floating

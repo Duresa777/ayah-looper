@@ -1,3 +1,4 @@
+/*! Ayah Looper — © 2026 Duresa Haji. All rights reserved. https://ayahloop.com — see LICENSE */
 // "What's new" card: shown once to people who used Ayah Looper before this update.
 // First-time visitors never see it (everything is new to them).
 (() => {

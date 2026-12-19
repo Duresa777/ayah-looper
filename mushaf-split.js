@@ -1,3 +1,4 @@
+/*! Ayah Looper — © 2026 Duresa Haji. All rights reserved. https://ayahloop.com — see LICENSE */
 /* =========================================================
    Ayah Looper — split a surah by the 15-line Mushaf
    Data: Quran.com public API (api.quran.com/api/v4)

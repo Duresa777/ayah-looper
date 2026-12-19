@@ -1,3 +1,4 @@
+/*! Ayah Looper — © 2026 Duresa Haji. All rights reserved. https://ayahloop.com — see LICENSE */
 const dictionary = {
             en: {
                 faqTitle: "FAQ & Help",

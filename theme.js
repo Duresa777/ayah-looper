@@ -1,3 +1,4 @@
+/*! Ayah Looper — © 2026 Duresa Haji. All rights reserved. https://ayahloop.com — see LICENSE */
 // Runs first on every page: apply the saved theme before anything draws, and refuse to be
 // shown inside another website's frame (stops "clickjacking" tricks).
 (function () {

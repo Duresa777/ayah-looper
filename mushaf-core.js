@@ -1,3 +1,4 @@
+/*! Ayah Looper — © 2026 Duresa Haji. All rights reserved. https://ayahloop.com — see LICENSE */
 /* =========================================================
    Shared Mushaf drawing: the classic 15-line Madinah print (King Fahd Complex, 1405 H).
    Used by the Mushaf page (mushaf.js) and the Mushaf view in the player (player-mushaf.js).

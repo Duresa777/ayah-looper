@@ -1,3 +1,4 @@
+/*! Ayah Looper — © 2026 Duresa Haji. All rights reserved. https://ayahloop.com — see LICENSE */
 /* =========================================================
    The Madinah Mushaf — classic 15-line print (King Fahd Complex, 1405 H)
    Pages are drawn with the Complex's own page fonts (one font per page),

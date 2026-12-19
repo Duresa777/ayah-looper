@@ -1,3 +1,4 @@
+/*! Ayah Looper — © 2026 Duresa Haji. All rights reserved. https://ayahloop.com — see LICENSE */
 /* =========================================================
    Ayah Looper — Saved surahs
    A shortlist of surahs kept in this browser (and synced to the

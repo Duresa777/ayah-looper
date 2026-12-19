@@ -1,3 +1,4 @@
+/*! Ayah Looper — © 2026 Duresa Haji. All rights reserved. https://ayahloop.com — see LICENSE */
 // Light mode: on slower phones (little memory, few cores) or with data saver on, the site drops
 // blur and continuous motion and fetches less ahead. Every feature stays. The choice can be set in
 // Settings: auto (default), full, or lite.

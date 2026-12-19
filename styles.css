@@ -1,3 +1,4 @@
+/*! Ayah Looper — © 2026 Duresa Haji. All rights reserved. https://ayahloop.com — see LICENSE */
 /* =========================================================
    Ayah Looper — shared design system
    Palette drawn from the Ayah Looper crest: walnut, vellum, gilt.
@@ -486,3 +487,6 @@ html.lite .pm-orb-body, html.lite .mu-player { background: var(--surface); }
   .gd-scene.on *, .gd-scene.on *::before { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
   .gd-scene.on .gd-tap { display: none; }
 }
+
+.site-foot { max-width: 1180px; margin: 40px auto 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--text-muted); font-size: .8rem; text-align: center; }
+#seoWidget .rights { color: var(--text-muted); }

@@ -1,3 +1,4 @@
+/*! Ayah Looper — © 2026 Duresa Haji. All rights reserved. https://ayahloop.com — see LICENSE */
 /* =========================================================
    "How to use Ayah Looper": an animated walkthrough (Settings › More),
    plus the Performance choice in Settings (automatic / all effects / light).
